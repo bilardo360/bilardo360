@@ -12,6 +12,8 @@ EMERGENCY_MESSAGE = (
 
 KEYWORDS = (
     "dolor de pecho",
+    "duele mucho el pecho",
+    "me duele el pecho",
     "brazo izquierdo",
     "no respira",
     "no puede respirar",

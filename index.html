@@ -2,44 +2,87 @@
 <html lang="es-AR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bilardo360 — Te acompaño en todo el trámite</title>
-  <meta name="description" content="Bilardo360 ayuda a personas mayores a entender y preparar trámites de salud.">
-  <link rel="stylesheet" href="start.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bilardo360: te acompaño en todo el trámite</title>
+  <meta name="description" content="Bilardo te ayuda con los trámites de tu obra social: PAMI, IOMA, obras sociales y prepagas. Le escribís o le mandás un audio, y te explica paso a paso.">
+  <meta name="theme-color" content="#0A5263">
+  <link rel="icon" href="assets/bilardo/avatar-saludando.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&family=Fraunces:opsz,wght@9..144,600&display=swap">
+  <link rel="stylesheet" href="bilardo.css">
   <script type="module" src="start.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#inicio">Saltar al contenido</a>
-  <main id="inicio" class="page">
-    <header class="header">
-      <a class="logo" href="./" aria-label="Bilardo360, inicio">
-        <img src="assets/bilardo/avatar-saludando.svg" alt="">
-        <span class="logo-name">Bilardo<span>360</span></span>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-charla" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12Z"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8 7.5 9.5 4.4-1.5 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/></symbol>
+    <symbol id="i-letra" viewBox="0 0 24 24"><path d="M3 19 8.5 5h1L15 19"/><path d="M5 14h8"/><path d="M19 8v6M16 11h6"/></symbol>
+  </svg>
+
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <div class="inicio">
+    <header class="barra">
+      <a class="logo" href="./">
+        <img src="assets/bilardo/avatar-saludando.svg" alt="" width="52" height="52">
+        <span class="logo__nombre">Bilardo<span class="logo__360">360</span></span>
       </a>
-      <a class="privacy-link" href="#datos">¿Cómo cuidamos tus datos?</a>
+      <button type="button" class="boton boton--secundario" id="botonLetra" data-letra>
+        <svg class="icono" aria-hidden="true"><use href="#i-letra"/></svg>
+        <span class="letra-largo" data-letra-texto>Agrandar letra</span><span class="letra-corto" aria-hidden="true">Letra</span>
+      </button>
     </header>
 
-    <section class="welcome" aria-labelledby="title">
-      <img class="bilardo-full" src="assets/bilardo/bilardo-saludando.svg" alt="Bilardo saludando con un lápiz detrás de la oreja">
-      <div>
-        <p class="eyebrow">TE ACOMPAÑO EN TODO EL TRÁMITE.</p>
-        <h1 id="title">Hola, soy Bilardo.<br>Te ayudo con tus trámites.</h1>
-        <p class="intro">PAMI, IOMA, obras sociales y prepagas. Me contás qué necesitás, y lo hacemos juntos, de a un paso.</p>
-        <a class="primary-action" id="startChat" href="agent.html">💬 Empezar a hablar con Bilardo</a>
-      </div>
-    </section>
+    <main id="contenido">
+      <section class="portada" aria-labelledby="titulo">
+        <img class="portada__bilardo" src="assets/bilardo/bilardo-saludando.svg" alt="Bilardo, un señor de pelo blanco con un lápiz en la oreja, saludando" width="240" height="240">
+        <div>
+          <h1 class="portada__titulo" id="titulo">Hola, soy Bilardo. Te acompaño en todo el trámite.</h1>
+          <p class="portada__texto">Te ayudo con PAMI, IOMA, tu obra social o tu prepaga. Me contás qué te pasa y vemos juntos qué hacer, de a un paso.</p>
+          <a class="boton boton--principal boton--grande portada__accion" href="agent.html" id="empezar">
+            <svg class="icono" aria-hidden="true"><use href="#i-charla"/></svg>
+            <span data-empezar-texto>Hablar con Bilardo</span>
+          </a>
+          <p class="portada__nota">Podés escribirle o mandarle un audio. Es gratis.</p>
+        </div>
+      </section>
 
-    <section class="benefits" aria-label="Cómo puede ayudarte Bilardo">
-      <p>✍️ Escribime o mandame un audio</p>
-      <p>📋 Te explico qué papeles necesitás</p>
-      <p>🤝 Te acompaño hasta que el trámite esté listo</p>
-    </section>
+      <section class="seccion" aria-labelledby="frasesTitulo">
+        <h2 class="seccion__titulo" id="frasesTitulo">Lo que la gente le cuenta a Bilardo</h2>
+        <p class="seccion__bajada">Tocá una para empezar con esa consulta.</p>
+        <ul class="frases">
+          <li><button type="button" class="frase" data-consulta="Me negaron un estudio y ya tengo la orden médica">Me negaron un estudio y ya tengo la orden médica</button></li>
+          <li><button type="button" class="frase" data-consulta="No me dan los remedios de la presión">No me dan los remedios de la presión</button></li>
+          <li><button type="button" class="frase" data-consulta="Perdí la credencial de la obra social">Perdí la credencial de la obra social</button></li>
+          <li><button type="button" class="frase" data-consulta="Pagué una consulta particular y quiero que me devuelvan la plata">Pagué una consulta y quiero que me devuelvan la plata</button></li>
+        </ul>
+      </section>
 
-    <section class="data-card" id="datos" aria-labelledby="dataTitle">
-      <h2 id="dataTitle">Tus datos, con cuidado</h2>
-      <p>Bilardo360 no guarda tus conversaciones en el servidor. No te pide claves, DNI ni datos bancarios. Si hay IA disponible, procesa el texto para poder responderte.</p>
-    </section>
-  </main>
-  <footer>Bilardo360 no es PAMI, IOMA ni ninguna obra social. Es una ayuda para entender y preparar tus trámites.</footer>
+      <section class="seccion" aria-labelledby="comoTitulo">
+        <h2 class="seccion__titulo" id="comoTitulo">Cómo funciona</h2>
+        <ol class="pasos">
+          <li class="paso"><div><strong>Le contás qué te pasa</strong><p>Con tus palabras, escrito o en un audio.</p></div></li>
+          <li class="paso"><div><strong>Bilardo te pregunta lo que falta</strong><p>Una cosa por vez, sin apuro.</p></div></li>
+          <li class="paso"><div><strong>Te arma tu carpeta</strong><p>Qué papeles juntar, adónde ir y qué decir.</p></div></li>
+        </ol>
+      </section>
+
+      <section class="seccion" aria-labelledby="datosTitulo">
+        <div class="datos">
+          <svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg>
+          <div>
+            <h2 id="datosTitulo">Tus datos, con cuidado</h2>
+            <p>Bilardo nunca te pide claves, DNI ni datos del banco. Tu conversación no se guarda en ningún servidor: queda solo en este teléfono o computadora, y la podés borrar cuando quieras.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pie">
+      <p>Bilardo360 no es PAMI, IOMA ni ninguna obra social. Es una ayuda para entender y preparar tus trámites.</p>
+      <p>No reemplaza a tu médico, a tu obra social ni a un abogado.</p>
+    </footer>
+  </div>
 </body>
 </html>

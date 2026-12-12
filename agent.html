@@ -2,135 +2,219 @@
 <html lang="es-AR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bilardo360 — Tu compañero para los trámites de salud</title>
-  <meta name="description" content="Consultor agéntico para orientar trámites de obras sociales, paso a paso.">
-  <link rel="stylesheet" href="agent.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hablar con Bilardo · Bilardo360</title>
+  <meta name="description" content="Contale a Bilardo qué trámite de tu obra social necesitás. Te pregunta lo que falta y te arma la carpeta, paso a paso.">
+  <meta name="theme-color" content="#0A5263">
+  <link rel="icon" href="assets/bilardo/avatar-saludando.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&family=Fraunces:opsz,wght@9..144,600&display=swap">
+  <link rel="stylesheet" href="bilardo.css">
   <script type="module" src="agent-ui.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#chatMain">Saltar al chat</a>
-  <main class="shell">
-    <header class="header">
-      <a class="brand" href="./" aria-label="Bilardo360, inicio">
-        <img class="brand-avatar" src="assets/bilardo/avatar-saludando.svg" alt="">
-        <span><strong>Bilardo360</strong><small>Tu compañero para los trámites de salud</small></span>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-letra" viewBox="0 0 24 24"><path d="M3 19 8.5 5h1L15 19"/><path d="M5 14h8"/><path d="M19 8v6M16 11h6"/></symbol>
+    <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M4 12 20 4l-4 16-4-7-8-1Z"/><path d="m12 13 8-9"/></symbol>
+    <symbol id="i-micro" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path d="m20 11.5-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></symbol>
+    <symbol id="i-parlante" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4v-5Z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a8 8 0 0 1 0 11"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-pregunta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2h.01"/></symbol>
+    <symbol id="i-hoja" viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8l-5-5Z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h5"/></symbol>
+    <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4.2M12 17h.01"/></symbol>
+    <symbol id="i-telefono" viewBox="0 0 24 24"><path d="M5 4h3.5l1.6 4.2-2.2 1.6a11 11 0 0 0 6.3 6.3l1.6-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4Z"/></symbol>
+    <symbol id="i-carpeta" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-10Z"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8 7.5 9.5 4.4-1.5 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/></symbol>
+    <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></symbol>
+    <symbol id="i-persona" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+  </svg>
+
+  <a class="saltar" href="#mensaje">Saltar a escribir tu consulta</a>
+
+  <div class="chat-pagina">
+    <header class="barra">
+      <a class="logo" href="./">
+        <img src="assets/bilardo/avatar-saludando.svg" alt="" width="52" height="52">
+        <span class="logo__nombre">Bilardo<span class="logo__360">360</span></span>
+        <span class="visualmente-oculto">, volver al inicio</span>
       </a>
-      <span class="safe-badge">No te pedimos contraseñas</span>
-      <div class="header-actions">
-        <button type="button" class="secondary header-button" id="fontButton">A+ Letra más grande</button>
-        <button type="button" class="secondary header-button" id="clearDataButton">Borrar mis datos</button>
-      </div>
+      <button type="button" class="boton boton--secundario" data-letra>
+        <svg class="icono" aria-hidden="true"><use href="#i-letra"/></svg>
+        <span class="letra-largo" data-letra-texto>Agrandar letra</span><span class="letra-corto" aria-hidden="true">Letra</span>
+      </button>
     </header>
-    <section class="consent-card" id="consentNotice" aria-labelledby="consentTitle">
-      <img src="assets/bilardo/bilardo-saludando.svg" alt="Bilardo saludando">
-      <div>
-        <h2 id="consentTitle">Antes de empezar</h2>
-        <p>Bilardo360 no es PAMI, IOMA ni ninguna obra social. Te ayuda a entender y preparar trámites.</p>
-        <p>No guarda la conversación en el servidor. Si hay IA disponible, tu texto se procesa con ese proveedor. No escribas claves, DNI ni datos bancarios.</p>
-        <button type="button" class="primary" id="acceptConsent">Entiendo y quiero seguir</button>
-      </div>
-    </section>
 
-    <section class="hero">
-      <p class="eyebrow">TU GUÍA DE CONFIANZA</p>
-      <h1>Hagamos el trámite juntos, sin vueltas.</h1>
-      <p>Soy Bilardo. Contame con tus palabras qué necesitás y te acompaño paso a paso.</p>
-    </section>
-
-    <div class="grid">
-      <section class="chat-card" id="chatMain" aria-label="Chat con el consultor">
-        <div class="chat-head">
-          <img class="avatar-image" id="bilardoAvatar" src="assets/bilardo/avatar-saludando.svg" alt="Bilardo saludando">
-          <div><strong>Bilardo</strong><span id="connectionStatus">Tu guía para los trámites</span></div>
-        </div>
-        <section class="mode-notice" id="modeNotice" hidden aria-live="polite">
-          <img src="assets/bilardo/avatar-cuidadoso.svg" alt="Bilardo cuidadoso">
+    <div class="chat-layout">
+      <main class="conversacion" id="contenido">
+        <div class="estado-bilardo">
+          <img id="bilardoAvatar" src="assets/bilardo/avatar-saludando.svg" alt="Bilardo saludando" width="60" height="60">
           <div>
-            <strong>Bilardo está con pocas fuerzas hoy.</strong>
-            <p>Puedo darte información general, pero no analizar tu caso a fondo.</p>
-            <div class="mode-actions">
-              <button type="button" class="secondary" id="limitedContinue">Entiendo, seguir igual</button>
-              <button type="button" class="primary" id="retryButton">Reintentar</button>
+            <strong>Bilardo</strong>
+            <span id="estadoTexto" aria-live="polite">Listo para ayudarte</span>
+          </div>
+        </div>
+
+        <details class="carpeta-movil" id="carpetaMovil">
+          <summary>
+            <svg class="icono" aria-hidden="true"><use href="#i-carpeta"/></svg>
+            <span class="carpeta-movil__titulo">Tu carpeta</span>
+            <span class="carpeta-movil__resumen" data-carpeta-resumen>Vacía</span>
+          </summary>
+          <div data-carpeta></div>
+        </details>
+
+        <section class="aviso aviso--limitado" id="avisoLimitado" hidden aria-labelledby="avisoTitulo">
+          <img src="assets/bilardo/avatar-cuidadoso.svg" alt="" width="60" height="60">
+          <div>
+            <strong id="avisoTitulo">Bilardo está con pocas fuerzas hoy</strong>
+            <p>Te puedo dar información general, pero ahora no puedo analizar tu caso a fondo.</p>
+            <div class="aviso__acciones">
+              <button type="button" class="boton boton--principal" id="reintentar">Probar de nuevo</button>
+              <button type="button" class="boton boton--secundario" id="seguirLimitado">Seguir igual</button>
             </div>
           </div>
         </section>
 
-        <div class="messages" id="messages" aria-live="polite">
-          <article class="message assistant">
-            <p>Hola, soy Bilardo. Contame qué necesitás hacer: medicamentos, turno o estudio, credencial, o reintegro y reclamo.</p>
-            <div class="next"><strong>Siguiente paso</strong><span>Elegí una opción o escribime con tranquilidad.</span></div>
-          </article>
-        </div>
+        <div class="mensajes" id="mensajes" role="log" aria-label="Conversación con Bilardo"></div>
 
-        <div class="chips" aria-label="Consultas frecuentes">
-          <button type="button" data-message="Necesito ayuda con medicamentos y receta">Medicamentos</button>
-          <button type="button" data-message="Necesito un turno o autorizar un estudio">Turno o estudio</button>
-          <button type="button" data-message="Perdí mi credencial y necesito una constancia">Credencial</button>
-          <button type="button" data-message="Me negaron cobertura o necesito un reintegro">Reintegro o reclamo</button>
-        </div>
+        <div class="compositor">
+          <!-- 1. Consentimiento: reemplaza al cuadro de escribir hasta que se acepta. -->
+          <section class="compositor__caja consentimiento" id="consentimiento" aria-labelledby="consentTitulo" hidden>
+            <h2 id="consentTitulo">Antes de empezar</h2>
+            <ul>
+              <li><svg class="icono" aria-hidden="true"><use href="#i-escudo"/></svg><span>Bilardo360 no es PAMI, IOMA ni ninguna obra social. Te ayuda a entender y preparar tus trámites.</span></li>
+              <li><svg class="icono" aria-hidden="true"><use href="#i-candado"/></svg><span>No te pide claves, DNI ni datos del banco. No los escribas.</span></li>
+              <li><svg class="icono" aria-hidden="true"><use href="#i-hoja"/></svg><span>Para responderte, lo que escribís lo procesa una inteligencia artificial. La conversación no se guarda en ningún servidor.</span></li>
+            </ul>
+            <button type="button" class="boton boton--principal boton--grande" id="aceptar">Entiendo, empezar</button>
+          </section>
 
-        <form id="chatForm" class="composer">
-          <label class="sr-only" for="messageInput">Tu consulta</label>
-          <textarea id="messageInput" rows="2" maxlength="4000" placeholder="Ej.: Necesito la receta para mi medicación crónica de PAMI"></textarea>
-          <div class="composer-actions">
-            <button class="secondary" type="button" id="voiceButton">🎙️ Hablar</button>
-            <button class="secondary" type="button" id="recordButton">🎙️ Grabar audio</button>
-            <button class="secondary" type="button" id="uploadButton">📎 Subir audio</button>
-            <button class="primary" type="submit" id="sendButton">Enviar</button>
+          <!-- 2. Escribir o mandar audio -->
+          <form class="compositor__caja" id="formulario" hidden>
+            <label for="mensaje">Contale a Bilardo</label>
+            <textarea id="mensaje" rows="2" maxlength="2000" placeholder="Por ejemplo: me negaron una resonancia en PAMI" autocomplete="off"></textarea>
+            <div class="compositor__acciones">
+              <button type="button" class="boton boton--audio" id="grabar" aria-pressed="false">
+                <svg class="icono" aria-hidden="true"><use href="#i-micro"/></svg>
+                <span>Grabar audio</span>
+              </button>
+              <button type="button" class="boton boton--secundario" id="subir" hidden>
+                <svg class="icono" aria-hidden="true"><use href="#i-clip"/></svg>
+                <span>Subir audio de WhatsApp</span>
+              </button>
+              <button type="submit" class="boton boton--secundario" id="enviar">
+                <svg class="icono" aria-hidden="true"><use href="#i-enviar"/></svg>
+                <span>Enviar</span>
+              </button>
+            </div>
+            <p class="compositor__estado" id="estadoVoz" aria-live="polite"></p>
+            <p class="compositor__privacidad">No escribas DNI, número de afiliado, claves ni datos del banco.</p>
+          </form>
+
+          <!-- 3. Grabando -->
+          <section class="compositor__caja" id="grabando" hidden aria-labelledby="grabandoTitulo">
+            <div class="grabando">
+              <img src="assets/bilardo/avatar-escuchando.svg" alt="" width="60" height="60">
+              <div>
+                <strong id="grabandoTitulo">Te estoy escuchando. Hablá tranquilo.</strong>
+                <div class="grabando grabando--reloj">
+                  <span class="grabando__punto" aria-hidden="true"></span>
+                  <span class="grabando__tiempo" id="grabandoTiempo" role="timer" aria-live="off">0:00</span>
+                </div>
+              </div>
+            </div>
+            <div class="compositor__acciones">
+              <button type="button" class="boton boton--principal" id="terminarGrabacion">Terminar de grabar</button>
+              <button type="button" class="boton boton--secundario" id="cancelarGrabacion">Cancelar</button>
+            </div>
+          </section>
+
+          <!-- 4. Transcribiendo -->
+          <section class="compositor__caja" id="procesando" hidden aria-live="polite">
+            <div class="grabando">
+              <img src="assets/bilardo/avatar-escuchando.svg" alt="" width="60" height="60">
+              <div class="procesando__texto">
+                <strong>Estoy escuchando tu audio…</strong>
+                <p class="compositor__estado" id="procesandoTexto">La primera vez tarda un poco más.</p>
+                <progress id="procesandoBarra" class="procesando__barra" max="100"></progress>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. Confirmar la transcripción antes de mandarla -->
+          <section class="compositor__caja transcripcion" id="transcripcion" hidden aria-labelledby="transTitulo">
+            <h2 id="transTitulo">Esto es lo que entendí</h2>
+            <p>Leelo. Si algo está mal, corregilo acá mismo. El audio no se guarda.</p>
+            <label for="transcripcionTexto" class="visualmente-oculto">Texto de tu audio</label>
+            <textarea id="transcripcionTexto" rows="4"></textarea>
+            <div class="transcripcion__acciones">
+              <button type="button" class="boton boton--principal" id="confirmarTranscripcion">
+                <svg class="icono" aria-hidden="true"><use href="#i-check"/></svg>
+                <span>Sí, está bien. Mandar</span>
+              </button>
+              <button type="button" class="boton boton--secundario" id="descartarTranscripcion">Grabar de nuevo</button>
+            </div>
+          </section>
+
+          <input id="archivoAudio" type="file" accept="audio/*,.ogg,.opus,.m4a,.mp3,.wav,.webm,.aac" hidden>
+        </div>
+      </main>
+
+      <aside class="carpeta-zona" aria-label="Tu carpeta del trámite">
+        <div data-carpeta></div>
+        <section class="opinion" id="opinion" hidden aria-labelledby="opinionTitulo">
+          <h2 id="opinionTitulo">¿Te está sirviendo Bilardo?</h2>
+          <div class="opinion__botones" id="opinionBotones">
+            <button type="button" class="boton boton--secundario" data-opinion="si">Sí, me sirve</button>
+            <button type="button" class="boton boton--secundario" data-opinion="no">No mucho</button>
           </div>
-        </form>
-        <input id="audioInput" type="file" accept="audio/*,.ogg,.opus,.m4a,.mp3,.wav,.webm,.aac" hidden>
-        <p class="voice-status" id="voiceStatus" aria-live="polite"></p>
-        <section class="transcript-card" id="transcriptCard" hidden aria-labelledby="transcriptTitle">
-          <h2 id="transcriptTitle">Esto es lo que entendí</h2>
-          <p>Revisalo y corregilo si hace falta. El audio no se guarda.</p>
-          <label for="transcriptText">Transcripción</label>
-          <textarea id="transcriptText" rows="6"></textarea>
-          <div class="transcript-actions">
-            <button type="button" class="primary" id="confirmTranscript">Está bien, mandar</button>
-            <button type="button" class="secondary" id="discardTranscript">No, grabar de nuevo</button>
+          <div class="opinion__botones" id="opinionMotivos" hidden>
+            <p class="opinion__pregunta">¿Qué faltó?</p>
+            <button type="button" class="boton boton--secundario" data-area="claridad">No entendí los pasos</button>
+            <button type="button" class="boton boton--secundario" data-area="velocidad">Tardó mucho</button>
+            <button type="button" class="boton boton--secundario" data-area="tramite_faltante">No está mi trámite</button>
+            <button type="button" class="boton boton--secundario" data-area="dificultad">Fue difícil de usar</button>
+            <button type="button" class="boton boton--secundario" data-area="otro">Otra cosa</button>
           </div>
+          <p class="opinion__resultado" id="opinionResultado" aria-live="polite"></p>
         </section>
-        <p class="privacy">No escribas DNI, número de afiliado, contraseñas, datos bancarios ni recetas reales.</p>
-      </section>
-
-      <aside class="trust-card">
-        <h2>Tus garantías</h2>
-        <ul>
-          <li><span aria-hidden="true">✓</span><div><strong>Pasos claros</strong><p>Una cosa por vez y en lenguaje simple.</p></div></li>
-          <li><span aria-hidden="true">✓</span><div><strong>Canales oficiales</strong><p>Confirmamos requisitos antes de presentar.</p></div></li>
-          <li><span aria-hidden="true">✓</span><div><strong>Control tuyo</strong><p>Nunca enviamos ni presentamos trámites por vos.</p></div></li>
-        </ul>
-        <div class="tip"><strong>Consejo que ahorra vueltas</strong><p>Pedí número de trámite y guardá copia de todo.</p></div>
       </aside>
     </div>
 
-    <section class="feedback-card" aria-labelledby="feedbackTitle">
-      <div>
-        <h2 id="feedbackTitle">¿Te resultó útil?</h2>
-        <p>Tu respuesta es anónima. No escribas datos personales ni de salud.</p>
+    <footer class="pie">
+      <p>Bilardo360 no es PAMI, IOMA ni ninguna obra social. Es una ayuda para entender y preparar tus trámites.</p>
+      <p>No reemplaza a tu médico, a tu obra social ni a un abogado. Confirmá siempre los requisitos con tu obra social.</p>
+    </footer>
+  </div>
+
+  <dialog class="confirmar" id="dialogo" aria-labelledby="dialogoTitulo" aria-describedby="dialogoTexto">
+    <form method="dialog">
+      <h2 id="dialogoTitulo"></h2>
+      <p id="dialogoTexto"></p>
+      <div class="acciones">
+        <button class="boton boton--principal" value="si" id="dialogoSi"></button>
+        <button class="boton boton--secundario" value="no">No, volver</button>
       </div>
-      <div class="feedback-controls">
-        <div class="rating-buttons" aria-label="Calificá la experiencia">
-          <button type="button" data-rating="1" aria-label="Muy mala">1</button>
-          <button type="button" data-rating="2" aria-label="Mala">2</button>
-          <button type="button" data-rating="3" aria-label="Regular">3</button>
-          <button type="button" data-rating="4" aria-label="Buena">4</button>
-          <button type="button" data-rating="5" aria-label="Muy buena">5</button>
+    </form>
+  </dialog>
+
+  <template id="tplCarpeta">
+    <div class="carpeta">
+      <div class="carpeta__pestana">
+        <svg class="icono" aria-hidden="true"><use href="#i-carpeta"/></svg>
+        Tu carpeta
+      </div>
+      <div class="carpeta__cuerpo">
+        <div class="carpeta__hoja carpeta__hoja--atras" data-hoja="tramite"></div>
+        <div class="carpeta__hoja" data-hoja="detalle"></div>
+        <div class="carpeta__acciones">
+          <button type="button" class="boton boton--texto" data-accion="nuevo">Empezar otro trámite</button>
+          <button type="button" class="boton boton--texto" data-accion="borrar">Borrar mis datos</button>
         </div>
-        <label class="sr-only" for="feedbackArea">Qué mejorar</label>
-        <select id="feedbackArea">
-          <option value="claridad">Claridad de los pasos</option>
-          <option value="velocidad">Velocidad de respuesta</option>
-          <option value="tramite_faltante">Falta un trámite o cobertura</option>
-          <option value="dificultad">Fue difícil de usar</option>
-          <option value="otro">Otro aspecto</option>
-        </select>
-        <p id="feedbackResult" aria-live="polite"></p>
       </div>
-    </section>
-    <footer>Bilardo360 no es PAMI, IOMA ni ninguna obra social. Es una ayuda para entender y preparar tus trámites. No reemplaza a tu obra social, médico ni asesoramiento legal.</footer>
-  </main>
+    </div>
+  </template>
 </body>
 </html>
