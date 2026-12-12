@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     enable_luxor: bool = False
     asr_mode: str = "off"
     asr_browser_model: str | None = None
+    asr_browser_revision: str | None = None
 
     @field_validator("asr_mode")
     @classmethod

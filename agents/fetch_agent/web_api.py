@@ -100,6 +100,7 @@ def public_config():
     return {
         "asr_mode": settings.asr_mode,
         "asr_browser_model": settings.asr_browser_model,
+        "asr_browser_revision": settings.asr_browser_revision,
     }
 
 

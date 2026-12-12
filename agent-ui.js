@@ -305,6 +305,7 @@ async function transcribe(blob) {
     worker().postMessage({
       type: "transcribe",
       model: asrConfig.asr_browser_model,
+      revision: asrConfig.asr_browser_revision,
       webgpu: Boolean(navigator.gpu),
       audio: samples,
     }, [samples.buffer]);

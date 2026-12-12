@@ -12,6 +12,7 @@ self.onmessage = async ({ data }) => {
       activeModel = data.model;
       transcriber = await pipeline("automatic-speech-recognition", data.model, {
         device: data.webgpu ? "webgpu" : "wasm",
+        revision: data.revision || "main",
         progress_callback: (progress) => {
           self.postMessage({ type: "progress", progress: progress.progress || 0 });
         }
