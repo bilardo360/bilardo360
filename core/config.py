@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     rate_limit_per_minute: int = 20
     enable_uagents: bool = False
     enable_luxor: bool = False
+    agent_name: str = "bilardo360"
+    agent_seed: str | None = None
+    agent_port: int = 8000
     asr_mode: str = "off"
     asr_browser_model: str | None = None
     asr_browser_revision: str | None = None
