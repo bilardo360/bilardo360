@@ -17,6 +17,9 @@ from pydantic import BaseModel, Field
 
 from agent import generate_turn
 from core.config import get_settings
+from core.dialog.policy import limited_turn
+from core.dialog.state import TramiteState, merge_turn
+from core.intent.taxonomy import Intencion
 from core.runtime import get_runtime
 from domain import classify_text
 from luxor_sandbox import LuxorUnavailable, create_packet_in_sandbox, is_packet_request
@@ -47,6 +50,7 @@ class Turn(BaseModel):
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
     history: list[Turn] = Field(default_factory=list, max_length=10)
+    estado_tramite: TramiteState = Field(default_factory=TramiteState)
 
 
 class ChatResponse(BaseModel):
@@ -56,6 +60,11 @@ class ChatResponse(BaseModel):
     action: Literal["chat", "luxor_packet"]
     sandbox_session_id: str | None = None
     mode: Literal["ia", "limitado"]
+    intencion: Intencion | None = None
+    faltantes: list[str] = Field(default_factory=list)
+    pregunta_seguimiento: str | None = None
+    chips: list[str] = Field(default_factory=list)
+    estado_tramite: TramiteState | None = None
 
 
 class FeedbackRequest(BaseModel):
@@ -107,6 +116,28 @@ def chat(request: ChatRequest):
 
     history = [{"role": turn.role, "text": turn.text} for turn in request.history[-5:]]
     reply, provider, model, mode = generate_turn(history, request.message)
+    if mode == "limitado":
+        turn = limited_turn(
+            request.message,
+            request.estado_tramite.intencion,
+            request.estado_tramite.obra_social,
+            request.estado_tramite.datos,
+        )
+        reply = turn.respuesta
+        if turn.pregunta_seguimiento:
+            reply += " " + turn.pregunta_seguimiento
+        return ChatResponse(
+            reply=reply,
+            provider=provider,
+            model=model,
+            action="chat",
+            mode=mode,
+            intencion=turn.intencion,
+            faltantes=turn.faltantes,
+            pregunta_seguimiento=turn.pregunta_seguimiento,
+            chips=turn.chips,
+            estado_tramite=merge_turn(request.estado_tramite, turn),
+        )
     return ChatResponse(
         reply=reply,
         provider=provider,
