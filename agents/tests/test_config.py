@@ -32,6 +32,12 @@ class SettingsTests(unittest.TestCase):
         public = report.public_dict()
         self.assertEqual(set(public), {"provider", "model", "state", "reason"})
 
+    def test_optional_modules_default_to_off(self):
+        settings = Settings(llm_chain="rules", _env_file=None)
+        health = LLMRuntime(settings).health()
+        self.assertEqual(health["modules"]["uagents"], "off")
+        self.assertEqual(health["modules"]["luxor"], "off")
+
 
 if __name__ == "__main__":
     unittest.main()

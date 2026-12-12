@@ -129,6 +129,14 @@ def chat(request: ChatRequest, http_request: Request):
         )
 
     if is_packet_request(message):
+        if not get_settings().enable_luxor:
+            raise HTTPException(
+                status_code=503,
+                detail=(
+                    "La computadora aislada todavía no está habilitada. "
+                    "Podés seguir con la orientación general."
+                ),
+            )
         category = classify_text(message)
         try:
             session_id, packet = create_packet_in_sandbox(message, category)

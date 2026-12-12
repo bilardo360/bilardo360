@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     llm_require_real: bool = False
     healthz_token: str | None = None
     rate_limit_per_minute: int = 20
+    enable_uagents: bool = False
+    enable_luxor: bool = False
 
     @field_validator("llm_chain")
     @classmethod

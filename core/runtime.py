@@ -53,8 +53,8 @@ class LLMRuntime:
                 "checked_at": datetime.now(timezone.utc).isoformat(),
             },
             "modules": {
-                "uagents": "off",
-                "luxor": "off",
+                "uagents": "on" if self.settings.enable_uagents else "off",
+                "luxor": "on" if self.settings.enable_luxor else "off",
                 "asr_server": "off",
             },
         }
