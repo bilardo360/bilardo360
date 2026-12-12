@@ -6,6 +6,8 @@ const input = document.getElementById("messageInput");
 const sendButton = document.getElementById("sendButton");
 const packetButton = document.getElementById("packetButton");
 const status = document.getElementById("connectionStatus");
+const voiceButton = document.getElementById("voiceButton");
+const voiceStatus = document.getElementById("voiceStatus");
 const history = [];
 
 function addMessage(role, text, packetMeta) {
@@ -67,6 +69,41 @@ packetButton.addEventListener("click", () => {
 document.querySelectorAll("[data-message]").forEach((button) => {
   button.addEventListener("click", () => send(button.dataset.message));
 });
+
+// Browser speech recognition is a privacy-preserving MVP: no audio file is
+// sent through our backend. Unsupported browsers keep the written flow.
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SpeechRecognition) {
+  voiceButton.hidden = true;
+  voiceStatus.textContent = "Podés escribir tu consulta. Tu navegador no ofrece dictado por voz.";
+} else {
+  voiceButton.addEventListener("click", () => {
+    const recognition = new SpeechRecognition();
+    recognition.lang = "es-AR";
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    let finalText = "";
+    voiceButton.disabled = true;
+    voiceStatus.textContent = "Te escucho… hablá con tranquilidad.";
+    recognition.onresult = (event) => {
+      let interim = "";
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        if (event.results[i].isFinal) finalText += event.results[i][0].transcript + " ";
+        else interim += event.results[i][0].transcript;
+      }
+      input.value = (finalText + interim).trim();
+    };
+    recognition.onerror = () => {
+      voiceStatus.textContent = "No pude escuchar bien. Probá de nuevo o escribí tu consulta.";
+      voiceButton.disabled = false;
+    };
+    recognition.onend = () => {
+      if (finalText.trim()) voiceStatus.textContent = "Listo. Revisá el texto y tocá Enviar.";
+      voiceButton.disabled = false;
+    };
+    recognition.start();
+  });
+}
 
 const feedbackArea = document.getElementById("feedbackArea");
 const feedbackResult = document.getElementById("feedbackResult");

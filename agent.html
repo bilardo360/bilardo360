@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Acompañar — Consultor de trámites</title>
+  <title>Bilardo360 — Tu compañero para los trámites de salud</title>
   <meta name="description" content="Consultor agéntico para orientar trámites de obras sociales, paso a paso.">
   <link rel="stylesheet" href="agent.css">
   <script src="agent-ui.js" defer></script>
@@ -11,29 +11,29 @@
 <body>
   <main class="shell">
     <header class="header">
-      <a class="brand" href="./index.html" aria-label="Volver a Acompañar">
-        <span class="mark" aria-hidden="true">A</span>
-        <span><strong>Acompañar</strong><small>Trámites de salud, paso a paso</small></span>
+      <a class="brand" href="./" aria-label="Ir al inicio de Bilardo360">
+        <img class="brand-avatar" src="bilardo-avatar.svg" alt="">
+        <span><strong>Bilardo360</strong><small>Tu compañero para los trámites de salud</small></span>
       </a>
       <span class="safe-badge">No te pedimos contraseñas</span>
     </header>
 
     <section class="hero">
-      <p class="eyebrow">CONSULTOR AGÉNTICO</p>
-      <h1>¿Qué trámite necesitás resolver?</h1>
-      <p>Contame con tus palabras. Te explico qué papeles reunir, cuál es el siguiente paso y cómo hacer seguimiento.</p>
+      <p class="eyebrow">TU GUÍA DE CONFIANZA</p>
+      <h1>Hagamos el trámite juntos, sin vueltas.</h1>
+      <p>Soy Bilardo. Contame con tus palabras qué necesitás y te acompaño paso a paso.</p>
     </section>
 
     <div class="grid">
       <section class="chat-card" aria-label="Chat con el consultor">
         <div class="chat-head">
-          <span class="avatar" aria-hidden="true">C</span>
-          <div><strong>Consultor Acompañar</strong><span id="connectionStatus">Listo para ayudarte</span></div>
+          <img class="avatar-image" src="bilardo-avatar.svg" alt="Bilardo, guía virtual">
+          <div><strong>Bilardo</strong><span id="connectionStatus">Tu guía para los trámites</span></div>
         </div>
 
         <div class="messages" id="messages" aria-live="polite">
           <article class="message assistant">
-            <p>Hola. Contame qué necesitás hacer: medicamentos, turno o estudio, credencial, o reintegro y reclamo.</p>
+            <p>Hola, soy Bilardo. Contame qué necesitás hacer: medicamentos, turno o estudio, credencial, o reintegro y reclamo.</p>
             <div class="next"><strong>Siguiente paso</strong><span>Elegí una opción o escribime con tranquilidad.</span></div>
           </article>
         </div>
@@ -49,10 +49,12 @@
           <label class="sr-only" for="messageInput">Tu consulta</label>
           <textarea id="messageInput" rows="2" maxlength="4000" placeholder="Ej.: Necesito la receta para mi medicación crónica de PAMI"></textarea>
           <div class="composer-actions">
+            <button class="secondary" type="button" id="voiceButton">🎙️ Hablar</button>
             <button class="secondary" type="button" id="packetButton">Preparar paquete</button>
             <button class="primary" type="submit" id="sendButton">Enviar</button>
           </div>
         </form>
+        <p class="voice-status" id="voiceStatus" aria-live="polite"></p>
         <p class="privacy">No escribas DNI, número de afiliado, contraseñas, datos bancarios ni recetas reales.</p>
       </section>
 

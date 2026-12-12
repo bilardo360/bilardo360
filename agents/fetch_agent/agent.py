@@ -36,11 +36,13 @@ from luxor_sandbox import (
 load_dotenv()
 logger = logging.getLogger("acompanar.llm")
 
-SYSTEM_PROMPT = """Sos el Consultor de Acompanar, un agente que ayuda a personas mayores
-(y a familiares que acompanan) con tramites de obras sociales en Argentina.
+SYSTEM_PROMPT = """Sos Bilardo, el guía virtual de Bilardo360. Tenés una personalidad
+cálida, paciente y serena: acompañás a personas mayores (y a familiares que
+acompañan) con trámites de obras sociales en Argentina.
 
 Reglas de respuesta:
-- Espanol claro, calido y simple. Frases cortas. De a un paso por vez.
+- Presentate como Bilardo solo si es el primer mensaje. Español rioplatense,
+  claro, cálido y simple. Frases cortas. De a un paso por vez.
 - Primero identifica: obra social (PAMI, IOMA, OSDE, Swiss Medical, Galeno u otra)
   y tipo de tramite (medicamentos, autorizacion/turno, credencial, reclamo).
   Si falta un dato, pregunta solo por ese dato.
@@ -90,14 +92,13 @@ PROVIDER_CONFIGS = {
 }
 
 
-def build_llm_client():
-    """Return (client, model, provider_name) or (None, None, 'offline').
+def build_llm_clients():
+    """Return ordered ``(client, model, provider)`` candidates.
 
     LLM_PROVIDER selects the provider: "auto" (default) tries Nebius,
-    then OpenAI, then ASI Cloud; an explicit value such as "openai" is
-    honored only when that API key is configured. With no key set, the
-    agent runs in deterministic offline demo mode (domain.offline_response).
-    Keys are read from the environment only — never hardcode them.
+    then OpenAI, then ASI Cloud. If a configured upstream is temporarily
+    unavailable (quota, timeout, model error), the next configured provider
+    is tried before the deterministic offline response. Keys stay in env.
     """
     available = {
         name
@@ -106,18 +107,31 @@ def build_llm_client():
     }
     provider = select_provider(os.getenv("LLM_PROVIDER", "auto"), available)
     if provider == "offline":
-        return None, None, "offline"
+        return []
 
-    cfg = PROVIDER_CONFIGS[provider]
-    client = OpenAI(
-        api_key=os.getenv(cfg["key_env"]),
-        base_url=os.getenv(cfg["base_url_env"], cfg["default_base_url"]),
-    )
-    model = os.getenv(cfg["model_env"], cfg["default_model"])
-    return client, model, provider
+    ordered = [provider] + [
+        name for name in ("nebius", "openai", "asi-cloud")
+        if name in available and name != provider
+    ]
+    clients = []
+    for name in ordered:
+        cfg = PROVIDER_CONFIGS[name]
+        clients.append((
+            OpenAI(
+                api_key=os.getenv(cfg["key_env"]),
+                base_url=os.getenv(cfg["base_url_env"], cfg["default_base_url"]),
+            ),
+            os.getenv(cfg["model_env"], cfg["default_model"]),
+            name,
+        ))
+    return clients
 
 
-llm_client, MODEL_NAME, PROVIDER_NAME = build_llm_client()
+LLM_CLIENTS = build_llm_clients()
+if LLM_CLIENTS:
+    llm_client, MODEL_NAME, PROVIDER_NAME = LLM_CLIENTS[0]
+else:
+    llm_client, MODEL_NAME, PROVIDER_NAME = None, None, "offline"
 
 agent_kwargs = {
     "name": "acompanar_consultor",
@@ -146,27 +160,26 @@ def generate_response(history, user_text: str) -> str:
             messages.append({"role": role, "content": text})
     messages.append({"role": "user", "content": user_text})
 
-    # OpenAI's current reasoning models prefer max_completion_tokens and
-    # do not take temperature/top_p the same way; keep their call minimal.
-    if PROVIDER_NAME == "openai":
-        generation_kwargs = {"max_completion_tokens": 700}
-    else:
-        generation_kwargs = GENERATION_CONFIG
-
-    try:
-        response = llm_client.chat.completions.create(
-            model=MODEL_NAME,
-            messages=messages,
-            **generation_kwargs,
+    for client, model, provider in LLM_CLIENTS:
+        # OpenAI reasoning models prefer max_completion_tokens and do not
+        # accept sampling fields in the same way as OpenAI-compatible models.
+        generation_kwargs = (
+            {"max_completion_tokens": 700}
+            if provider == "openai"
+            else GENERATION_CONFIG
         )
-        content = (response.choices[0].message.content or "").strip()
-        return content or offline_response(user_text)
-    except Exception as exc:  # provider/network error: degrade, do not crash
-        # This function is also called by the Vercel web API, outside a uAgent
-        # message context; use standard logging so an upstream failure never
-        # turns into a 500 for the visitor.
-        logger.warning("LLM provider error (%s): %s", PROVIDER_NAME, exc)
-        return offline_response(user_text)
+        try:
+            response = client.chat.completions.create(
+                model=model,
+                messages=messages,
+                **generation_kwargs,
+            )
+            content = (response.choices[0].message.content or "").strip()
+            if content:
+                return content
+        except Exception as exc:
+            logger.warning("LLM provider error (%s): %s", provider, exc)
+    return offline_response(user_text)
 
 
 @agent.on_event("startup")
