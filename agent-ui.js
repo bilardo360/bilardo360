@@ -8,7 +8,20 @@ const packetButton = document.getElementById("packetButton");
 const status = document.getElementById("connectionStatus");
 const voiceButton = document.getElementById("voiceButton");
 const voiceStatus = document.getElementById("voiceStatus");
+const modeNotice = document.getElementById("modeNotice");
+const retryButton = document.getElementById("retryButton");
+const limitedContinue = document.getElementById("limitedContinue");
+const bilardoAvatar = document.getElementById("bilardoAvatar");
 const history = [];
+let lastMessage = "";
+
+function setBilardoState(state, label) {
+  const allowed = new Set(["saludando", "pensando", "escuchando", "cuidadoso", "contento"]);
+  const selected = allowed.has(state) ? state : "saludando";
+  bilardoAvatar.src = "public/assets/bilardo/avatar-" + selected + ".svg";
+  bilardoAvatar.alt = "Bilardo " + selected;
+  if (label) status.textContent = label;
+}
 
 function addMessage(role, text, packetMeta) {
   const article = document.createElement("article");
@@ -36,11 +49,12 @@ function addMessage(role, text, packetMeta) {
 async function send(text) {
   const message = (text || input.value).trim();
   if (!message) return;
+  lastMessage = message;
   addMessage("user", message);
   history.push({ role: "user", text: message });
   input.value = "";
   sendButton.disabled = packetButton.disabled = true;
-  status.textContent = "El consultor está preparando tu respuesta…";
+  setBilardoState("pensando", "Bilardo está pensando…");
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
@@ -51,10 +65,16 @@ async function send(text) {
     if (!response.ok) throw new Error(data.detail || "No se pudo responder.");
     addMessage("assistant", data.reply, data.action === "luxor_packet" ? data : null);
     history.push({ role: "assistant", text: data.reply });
-    status.textContent = "Listo para ayudarte";
+    if (data.mode === "limitado") {
+      modeNotice.hidden = false;
+      setBilardoState("cuidadoso", "Información general");
+    } else {
+      modeNotice.hidden = true;
+      setBilardoState("contento", "Listo para ayudarte");
+    }
   } catch (error) {
     addMessage("assistant", "No pude conectarme en este momento. Podés intentar de nuevo o seguir el paso a paso general. No se envió ningún trámite.");
-    status.textContent = "Conexión a revisar";
+    setBilardoState("cuidadoso", "Conexión a revisar");
   } finally {
     sendButton.disabled = packetButton.disabled = false;
     input.focus();
@@ -68,6 +88,14 @@ packetButton.addEventListener("click", () => {
 });
 document.querySelectorAll("[data-message]").forEach((button) => {
   button.addEventListener("click", () => send(button.dataset.message));
+});
+limitedContinue.addEventListener("click", () => {
+  modeNotice.hidden = true;
+  input.focus();
+});
+retryButton.addEventListener("click", () => {
+  modeNotice.hidden = true;
+  if (lastMessage) send(lastMessage);
 });
 
 // Browser speech recognition is a privacy-preserving MVP: no audio file is
@@ -84,6 +112,7 @@ if (!SpeechRecognition) {
     recognition.continuous = false;
     let finalText = "";
     voiceButton.disabled = true;
+    setBilardoState("escuchando", "Te escucho");
     voiceStatus.textContent = "Te escucho… hablá con tranquilidad.";
     recognition.onresult = (event) => {
       let interim = "";
@@ -95,10 +124,14 @@ if (!SpeechRecognition) {
     };
     recognition.onerror = () => {
       voiceStatus.textContent = "No pude escuchar bien. Probá de nuevo o escribí tu consulta.";
+      setBilardoState("cuidadoso", "No pude escucharte bien");
       voiceButton.disabled = false;
     };
     recognition.onend = () => {
-      if (finalText.trim()) voiceStatus.textContent = "Listo. Revisá el texto y tocá Enviar.";
+      if (finalText.trim()) {
+        voiceStatus.textContent = "Listo. Revisá el texto y tocá Enviar.";
+        setBilardoState("saludando", "Listo para ayudarte");
+      }
       voiceButton.disabled = false;
     };
     recognition.start();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-AR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,7 +12,7 @@
   <main class="shell">
     <header class="header">
       <a class="brand" href="./" aria-label="Ir al inicio de Bilardo360">
-        <img class="brand-avatar" src="bilardo-avatar.svg" alt="">
+        <img class="brand-avatar" src="public/assets/bilardo/avatar-saludando.svg" alt="">
         <span><strong>Bilardo360</strong><small>Tu compañero para los trámites de salud</small></span>
       </a>
       <span class="safe-badge">No te pedimos contraseñas</span>
@@ -27,9 +27,20 @@
     <div class="grid">
       <section class="chat-card" aria-label="Chat con el consultor">
         <div class="chat-head">
-          <img class="avatar-image" src="bilardo-avatar.svg" alt="Bilardo, guía virtual">
+          <img class="avatar-image" id="bilardoAvatar" src="public/assets/bilardo/avatar-saludando.svg" alt="Bilardo saludando">
           <div><strong>Bilardo</strong><span id="connectionStatus">Tu guía para los trámites</span></div>
         </div>
+        <section class="mode-notice" id="modeNotice" hidden aria-live="polite">
+          <img src="public/assets/bilardo/avatar-cuidadoso.svg" alt="Bilardo cuidadoso">
+          <div>
+            <strong>Bilardo está con pocas fuerzas hoy.</strong>
+            <p>Puedo darte información general, pero no analizar tu caso a fondo.</p>
+            <div class="mode-actions">
+              <button type="button" class="secondary" id="limitedContinue">Entiendo, seguir igual</button>
+              <button type="button" class="primary" id="retryButton">Reintentar</button>
+            </div>
+          </div>
+        </section>
 
         <div class="messages" id="messages" aria-live="polite">
           <article class="message assistant">
