@@ -159,3 +159,42 @@ def limited_turn(
         pregunta_seguimiento=question,
         chips=chips,
     )
+
+
+def enforce_follow_up(
+    turn: TurnoLLM,
+    state_data: dict[str, str | bool | None],
+    state_obra_social: ObraSocial = ObraSocial.DESCONOCIDA,
+) -> TurnoLLM:
+    """Keep the senior-friendly rule: one missing detail, one question (§2.4)."""
+    data = dict(state_data)
+    data.update(turn.datos)
+    obra = (
+        turn.obra_social
+        if turn.obra_social != ObraSocial.DESCONOCIDA
+        else state_obra_social
+    )
+    turn.faltantes = required_missing(turn.intencion, obra, data)
+    if not turn.faltantes:
+        turn.pregunta_seguimiento = None
+        turn.chips = []
+        return turn
+
+    field = turn.faltantes[0]
+    questions = {
+        "obra_social": ("¿Qué obra social tenés?", ["PAMI", "IOMA", "Otra", "No sé"]),
+        "obra_social_actual": ("¿Qué obra social tenés ahora?", ["PAMI", "IOMA", "Otra", "No sé"]),
+        "que_estudio": ("¿Qué estudio o práctica te pidieron?", []),
+        "tiene_orden": ("¿Ya tenés la orden del médico?", ["Sí", "No", "No sé"]),
+        "rechazo_por_escrito": ("¿Te dieron el rechazo por escrito?", ["Sí", "No", "No sé"]),
+        "fecha_aprox": ("¿Cuándo te lo rechazaron, más o menos?", []),
+        "medicamento_o_tipo": ("¿Qué medicamento necesitás?", []),
+        "tiene_receta": ("¿Ya tenés una receta?", ["Sí", "No", "No sé"]),
+        "especialidad": ("¿Con qué especialista necesitás turno?", []),
+        "que_pago": ("¿Qué pago querés recuperar?", []),
+        "tiene_factura": ("¿Tenés factura o comprobante?", ["Sí", "No", "No sé"]),
+    }
+    question, chips = questions.get(field, ("¿Me contás un poco más de tu caso?", []))
+    turn.pregunta_seguimiento = question
+    turn.chips = chips
+    return turn

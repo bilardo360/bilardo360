@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import re
 
-from .dialog.policy import limited_turn, required_missing
+from .dialog.policy import enforce_follow_up, limited_turn, required_missing
 from .dialog.state import TramiteState, merge_turn
 from .intent.schema import TurnoLLM
 from .intent.taxonomy import Intencion, ObraSocial
@@ -78,7 +78,7 @@ def _validated_turn(
     turn.posible_inyeccion = turn.posible_inyeccion or injection
     turn.respuesta, blocked = safe_post_response(turn.respuesta)
     turn.pide_diagnostico_o_legal = turn.pide_diagnostico_o_legal or blocked
-    return turn
+    return enforce_follow_up(turn, state.datos, state.obra_social)
 
 
 def run_turn(

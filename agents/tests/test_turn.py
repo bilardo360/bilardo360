@@ -40,6 +40,24 @@ class TurnTests(unittest.TestCase):
         self.assertEqual(mode, "limitado")
         self.assertEqual(state.intencion, Intencion.AUTORIZACION_RECHAZADA)
 
+    def test_llm_turn_policy_overrides_two_questions_with_one_missing_field(self):
+        from core.intent.schema import TurnoLLM
+        from core.dialog.policy import enforce_follow_up
+        from core.intent.taxonomy import ObraSocial
+
+        turn = TurnoLLM(
+            intencion=Intencion.AUTORIZACION_RECHAZADA,
+            confianza=0.9,
+            obra_social=ObraSocial.DESCONOCIDA,
+            datos={"tiene_orden": True},
+            respuesta="Guardá la orden.",
+            pregunta_seguimiento="¿Qué obra social tenés y qué motivo te dieron?",
+            chips=["Motivo", "No sé"],
+        )
+        controlled = enforce_follow_up(turn, {})
+        self.assertEqual(controlled.pregunta_seguimiento, "¿Qué obra social tenés?")
+        self.assertEqual(controlled.chips, ["PAMI", "IOMA", "Otra", "No sé"])
+
 
 if __name__ == "__main__":
     unittest.main()
