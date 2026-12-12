@@ -20,6 +20,7 @@ from core.config import get_settings
 from core.dialog.policy import limited_turn
 from core.dialog.state import TramiteState, merge_turn
 from core.intent.taxonomy import Intencion
+from core.rag.service import retrieve
 from core.runtime import get_runtime
 from domain import classify_text
 from luxor_sandbox import LuxorUnavailable, create_packet_in_sandbox, is_packet_request
@@ -65,6 +66,7 @@ class ChatResponse(BaseModel):
     pregunta_seguimiento: str | None = None
     chips: list[str] = Field(default_factory=list)
     estado_tramite: TramiteState | None = None
+    fuentes: list[dict] = Field(default_factory=list)
 
 
 class FeedbackRequest(BaseModel):
@@ -115,7 +117,21 @@ def chat(request: ChatRequest):
         )
 
     history = [{"role": turn.role, "text": turn.text} for turn in request.history[-5:]]
-    reply, provider, model, mode = generate_turn(history, request.message)
+    fragments = retrieve(request.message + " " + request.estado_tramite.resumen)
+    sources = [
+        {
+            "id": item["id"],
+            "titulo": item["title"],
+            "url": item["source_url"],
+            "fecha_verificacion": item["fecha_verificacion"],
+            "verificado": item["verificado"],
+        }
+        for item in fragments
+    ]
+    context = "\n\n".join(
+        f"[{item['id']}] {item['text'][:800]}" for item in fragments
+    )
+    reply, provider, model, mode = generate_turn(history, request.message, context)
     if mode == "limitado":
         turn = limited_turn(
             request.message,
@@ -137,6 +153,7 @@ def chat(request: ChatRequest):
             pregunta_seguimiento=turn.pregunta_seguimiento,
             chips=turn.chips,
             estado_tramite=merge_turn(request.estado_tramite, turn),
+            fuentes=sources,
         )
     return ChatResponse(
         reply=reply,
@@ -144,6 +161,7 @@ def chat(request: ChatRequest):
         model=model,
         action="chat",
         mode=mode,
+        fuentes=sources,
     )
 
 

@@ -77,9 +77,20 @@ agent = Agent(**agent_kwargs)
 chat_proto = Protocol(spec=chat_protocol_spec)
 
 
-def generate_turn(history, user_text: str) -> tuple[str, str, str | None, str]:
+def generate_turn(
+    history,
+    user_text: str,
+    context: str = "",
+) -> tuple[str, str, str | None, str]:
     """Generate one turn and return content, provider, model and mode."""
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    system_prompt = SYSTEM_PROMPT
+    if context:
+        system_prompt += (
+            "\n\nContexto de fichas internas: usalo solo como orientación. "
+            "No inventes requisitos. Si una ficha no está verificada, pedí "
+            "confirmar en el canal oficial.\n" + context
+        )
+    messages = [{"role": "system", "content": system_prompt}]
     for turn in (history or [])[-5:]:
         role = turn.get("role")
         text = turn.get("text")
