@@ -10,11 +10,14 @@ from __future__ import annotations
 import logging
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Query
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from agent import MODEL_NAME, PROVIDER_NAME, generate_response
+from agent import generate_turn
+from core.config import get_settings
+from core.runtime import get_runtime
 from domain import classify_text
 from luxor_sandbox import LuxorUnavailable, create_packet_in_sandbox, is_packet_request
 
@@ -52,6 +55,7 @@ class ChatResponse(BaseModel):
     model: str | None
     action: Literal["chat", "luxor_packet"]
     sandbox_session_id: str | None = None
+    mode: Literal["ia", "limitado"]
 
 
 class FeedbackRequest(BaseModel):
@@ -62,8 +66,17 @@ class FeedbackRequest(BaseModel):
 
 
 @app.get("/healthz")
-def healthz():
-    return {"status": "ok", "provider": PROVIDER_NAME, "model": MODEL_NAME}
+def healthz(
+    deep: bool = Query(default=False),
+    authorization: str | None = Header(default=None),
+):
+    settings = get_settings()
+    if deep and authorization != f"Bearer {settings.healthz_token}":
+        raise HTTPException(status_code=401, detail="deep health requires authorization")
+    report = get_runtime().health(force=deep)
+    if settings.llm_require_real and report["status"] == "degraded":
+        return JSONResponse(status_code=503, content=report)
+    return report
 
 
 @app.post("/api/chat", response_model=ChatResponse)
@@ -85,18 +98,21 @@ def chat(request: ChatRequest):
             )
         return ChatResponse(
             reply=packet,
-            provider=PROVIDER_NAME,
-            model=MODEL_NAME,
+            provider=get_runtime().health()["ai"]["active_provider"],
+            model=get_runtime().health()["ai"]["active_model"],
             action="luxor_packet",
             sandbox_session_id=session_id,
+            mode="ia",
         )
 
     history = [{"role": turn.role, "text": turn.text} for turn in request.history[-5:]]
+    reply, provider, model, mode = generate_turn(history, request.message)
     return ChatResponse(
-        reply=generate_response(history, request.message),
-        provider=PROVIDER_NAME,
-        model=MODEL_NAME,
+        reply=reply,
+        provider=provider,
+        model=model,
         action="chat",
+        mode=mode,
     )
 
 
