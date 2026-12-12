@@ -1,0 +1,22 @@
+# Secrets — never commit real credentials
+.env
+.env.*
+!.env.example
+agents/fetch_agent/.env
+
+# Local agent coordination notes (not part of the product repo)
+handoff*.txt
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node / tooling
+node_modules/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

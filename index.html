@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acompañar — Trámites de salud paso a paso</title>
+  <meta name="description" content="Consultoría agéntica y amigable para hacer trámites de obras sociales paso a paso. Prototipo demostrativo.">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#wizard">Saltar al trámite</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">A</span>
+      <div>
+        <strong>Acompañar</strong>
+        <span>Consultoría simple para trámites de salud</span>
+      </div>
+    </div>
+    <span class="badge">Prototipo demostrativo</span>
+  </header>
+
+  <main class="page">
+    <section class="hero no-print">
+      <h1>Te ayudamos a hacer tu trámite, paso a paso.</h1>
+      <p>
+        Para personas mayores y para familiares o cuidadores que acompañan a distancia.
+        Elegís tu obra social y tu trámite: el consultor te arma la lista de documentos,
+        el plan de acción y te recuerda los vencimientos. Sin claves y sin vueltas.
+      </p>
+      <ul class="trust-list">
+        <li><strong>Letra grande</strong> y botones grandes</li>
+        <li><strong>Tus datos quedan en este navegador</strong></li>
+        <li><strong>Nunca te pedimos tu clave</strong> de la obra social</li>
+      </ul>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#wizard">Empezar un trámite</a>
+        <a class="btn btn-secondary" href="#mis-tramites">Ver mis trámites</a>
+      </div>
+    </section>
+
+    <div class="layout">
+      <aside class="agent-panel no-print" aria-label="Tu consultor">
+        <div class="agent-head">
+          <span class="agent-avatar" aria-hidden="true">C</span>
+          <div>
+            <strong>Consultor</strong>
+            <span>Tu agente guía</span>
+          </div>
+        </div>
+        <p class="agent-message" id="agentMessage" aria-live="polite">
+          Hola. Soy tu consultor. Te voy a guiar en orden y siempre te digo cuál es el siguiente paso.
+        </p>
+        <div class="next-step">
+          <strong>Siguiente mejor paso</strong>
+          <p id="agentNext">Elegí tu obra social.</p>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-track" role="progressbar" aria-label="Avance del trámite" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" id="progressTrack">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+          <span id="progressText">Paso 1 de 5</span>
+        </div>
+        <div class="agent-tools">
+          <button type="button" class="btn btn-secondary btn-small" id="listenBtn">Escuchar instrucciones</button>
+          <button type="button" class="btn btn-secondary btn-small" id="talkBtn" hidden>Hablar con el consultor</button>
+        </div>
+        <p class="voice-result" id="voiceResult" hidden></p>
+        <p class="privacy-note">
+          El micrófono (si tu navegador lo permite) solo se usa para entender qué trámite necesitás.
+          Nada se envía a la obra social desde este prototipo.
+        </p>
+      </aside>
+
+      <section class="wizard no-print" id="wizard" aria-label="Asistente de trámite">
+        <ol class="step-pills" aria-label="Pasos del trámite">
+          <li class="step-pill active" data-pill="1">1. Obra social</li>
+          <li class="step-pill" data-pill="2">2. Trámite</li>
+          <li class="step-pill" data-pill="3">3. Detalles</li>
+          <li class="step-pill" data-pill="4">4. Documentos</li>
+          <li class="step-pill" data-pill="5">5. Tu plan</li>
+        </ol>
+
+        <!-- Paso 1 -->
+        <div class="step-panel" data-step-panel="1">
+          <h2 tabindex="-1" data-step-title>¿Quién te acompaña en el trámite?</h2>
+          <div class="segmented" role="group" aria-label="Para quién es el trámite">
+            <button type="button" class="segment selected" data-group="forWho" data-value="para-mi" aria-pressed="true">Es para mí</button>
+            <button type="button" class="segment" data-group="forWho" data-value="para-familiar" aria-pressed="false">Ayudo a un familiar</button>
+          </div>
+
+          <label class="field-label" for="personNameInput">Nombre de la persona afiliada <span>(opcional, solo para tu resumen)</span></label>
+          <input class="text-input" id="personNameInput" type="text" autocomplete="off" placeholder="Ej.: María González">
+
+          <h2 tabindex="-1">¿Cuál es tu obra social?</h2>
+          <div class="choice-grid" id="obraSocialOptions">
+            <button type="button" class="choice-card" data-group="obraSocial" data-value="PAMI" aria-pressed="false"><span class="choice-title">PAMI</span><span class="choice-desc">Cobertura de jubiladas y jubilados</span></button>
+            <button type="button" class="choice-card" data-group="obraSocial" data-value="IOMA" aria-pressed="false"><span class="choice-title">IOMA</span><span class="choice-desc">Provincia de Buenos Aires</span></button>
+            <button type="button" class="choice-card" data-group="obraSocial" data-value="OSDE" aria-pressed="false"><span class="choice-title">OSDE</span><span class="choice-desc">Obra social de ejecutivos</span></button>
+            <button type="button" class="choice-card" data-group="obraSocial" data-value="Swiss Medical" aria-pressed="false"><span class="choice-title">Swiss Medical</span><span class="choice-desc">Cobertura de salud</span></button>
+            <button type="button" class="choice-card" data-group="obraSocial" data-value="Galeno" aria-pressed="false"><span class="choice-title">Galeno</span><span class="choice-desc">Cobertura de salud</span></button>
+            <button type="button" class="choice-card" data-group="obraSocial" data-value="Otra obra social" aria-pressed="false"><span class="choice-title">Otra</span><span class="choice-desc">Cualquier otra cobertura</span></button>
+            <button type="button" class="choice-card choice-card-wide" data-group="obraSocial" data-value="No sé todavía" aria-pressed="false"><span class="choice-title">No sé cuál es</span><span class="choice-desc">No importa: empezamos igual y lo confirmamos en el primer paso</span></button>
+          </div>
+        </div>
+
+        <!-- Paso 2 -->
+        <div class="step-panel" data-step-panel="2" hidden>
+          <h2 tabindex="-1" data-step-title>¿Qué necesitás hacer?</h2>
+          <div class="choice-grid">
+            <button type="button" class="choice-card tramite-card" data-group="tramite" data-value="medicamentos" aria-pressed="false">
+              <span class="choice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-30 12 12)"/><path d="M12 8v8M12 12h6"/></svg></span>
+              <span class="choice-title">Medicamentos</span>
+              <span class="choice-desc">Receta, medicación crónica, farmacia y cobertura</span>
+            </button>
+            <button type="button" class="choice-card tramite-card" data-group="tramite" data-value="autorizacion" aria-pressed="false">
+              <span class="choice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3"/></svg></span>
+              <span class="choice-title">Autorización o turno</span>
+              <span class="choice-desc">Estudios, prácticas y turnos con especialistas</span>
+            </button>
+            <button type="button" class="choice-card tramite-card" data-group="tramite" data-value="credencial" aria-pressed="false">
+              <span class="choice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5.5 16c.7-1.2 1.5-1.8 2.5-1.8s1.8.6 2.5 1.8M14 9h5M14 13h5"/></svg></span>
+              <span class="choice-title">Credencial o afiliación</span>
+              <span class="choice-desc">Perdí la credencial, necesito constancia o afiliarme</span>
+            </button>
+            <button type="button" class="choice-card tramite-card" data-group="tramite" data-value="reclamo" aria-pressed="false">
+              <span class="choice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg></span>
+              <span class="choice-title">Reintegro o reclamo</span>
+              <span class="choice-desc">Pagué algo, me lo negaron o me cobraron de más</span>
+            </button>
+            <button type="button" class="choice-card tramite-card choice-card-wide" data-group="tramite" data-value="orientacion" aria-pressed="false">
+              <span class="choice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.7"/><path d="M12 17h.01"/></svg></span>
+              <span class="choice-title">No sé qué necesito</span>
+              <span class="choice-desc">Contame qué te pasa y te derivo al trámite correcto</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Paso 3 -->
+        <div class="step-panel" data-step-panel="3" hidden>
+          <h2 tabindex="-1" data-step-title>Contame un poco más</h2>
+          <p class="panel-intro">Trámite: <strong id="tramiteNameEcho">—</strong>. Si no sabés alguna respuesta, elegí “No sé”: lo dejamos como paso a confirmar.</p>
+          <div id="questionsContainer"></div>
+        </div>
+
+        <!-- Paso 4 -->
+        <div class="step-panel" data-step-panel="4" hidden>
+          <h2 tabindex="-1" data-step-title>Tu lista de documentos</h2>
+          <p class="panel-intro" id="docsIntro">Marcá lo que ya tenés. El resto queda en tu plan como pendiente.</p>
+          <ul class="checklist" id="checklist"></ul>
+          <p class="docs-progress" id="docsProgress"></p>
+        </div>
+
+        <!-- Paso 5 -->
+        <div class="step-panel" data-step-panel="5" hidden>
+          <h2 tabindex="-1" data-step-title>Tu plan, listo para usar</h2>
+          <dl class="summary-facts">
+            <div><dt>Obra social</dt><dd id="summaryObra">—</dd></div>
+            <div><dt>Trámite</dt><dd id="summaryTramite">—</dd></div>
+            <div><dt>Para quién</dt><dd id="summaryForWho">—</dd></div>
+          </dl>
+          <h3>Pasos a seguir, en orden</h3>
+          <ol class="plan-list" id="planList"></ol>
+
+          <label class="field-label" for="noteText">Nota lista para copiar y presentar</label>
+          <textarea class="text-input note-input" id="noteText" rows="9"></textarea>
+          <p class="panel-intro">Revisala antes de presentarla. Este prototipo no envía nada por vos.</p>
+
+          <label class="field-label" for="followDate">¿Para cuándo querés agendar el seguimiento?</label>
+          <input class="text-input date-input" id="followDate" type="date">
+
+          <div class="summary-actions">
+            <button type="button" class="btn btn-primary" id="saveCaseBtn">Guardar este trámite</button>
+            <button type="button" class="btn btn-secondary" id="copyNoteBtn">Copiar la nota</button>
+            <button type="button" class="btn btn-secondary" id="printBtn">Imprimir / guardar PDF</button>
+          </div>
+          <p class="saved-msg" id="savedMsg" aria-live="polite"></p>
+        </div>
+
+        <div class="wizard-nav">
+          <button type="button" class="btn btn-secondary" id="backBtn" hidden>Atrás</button>
+          <button type="button" class="btn btn-primary" id="continueBtn">Continuar</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="tips no-print" aria-label="Consejos antes de empezar">
+      <h2>Antes de empezar, tres consejos que ahorran vueltas</h2>
+      <div class="tips-grid">
+        <article class="tip-card">
+          <strong>Pedí siempre el número de trámite</strong>
+          <p>Anotalo con la fecha. Sin ese número, ningún reclamo avanza.</p>
+        </article>
+        <article class="tip-card">
+          <strong>Guardá copia de todo</strong>
+          <p>Fotos claras de cada papel que entregás, aunque te digan que no hace falta.</p>
+        </article>
+        <article class="tip-card">
+          <strong>Si te niegan algo, pedí el motivo por escrito</strong>
+          <p>Con ese papel el reclamo deja de ser una discusión y pasa a ser un trámite.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="cases no-print" id="mis-tramites" aria-label="Mis trámites guardados">
+      <h2>Mis trámites</h2>
+      <p>Se guardan solo en este navegador. Nada sale de esta computadora en este prototipo.</p>
+      <p id="casesEmpty" class="empty-cases">Todavía no guardaste ningún trámite. Cuando completes el paso 5, tocá “Guardar este trámite”.</p>
+      <div class="cases-list" id="casesList"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      <strong>Acompañar es un prototipo orientativo.</strong> No reemplaza la información oficial de tu obra social
+      ni el consejo de un profesional de la salud o legal. Los requisitos varían según obra social, plan y trámite:
+      confirmalos siempre en los canales oficiales (credencial, sucursal, teléfono oficial o sitio oficial).
+      Este prototipo no realiza trámites ni guarda tus contraseñas.
+    </p>
+  </footer>
+</body>
+</html>

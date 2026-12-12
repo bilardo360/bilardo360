@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    # Luxor Agent Cloud runner (GitHub App must be installed and this repo
+    # authorized in Luxor before the first run; see docs/INTEGRATIONS.md).
+    runs-on: luxor-ubuntu-medium-4c-8g
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile agent code
+        run: python -m py_compile agents/fetch_agent/agent.py agents/fetch_agent/domain.py
+
+      - name: Test agent domain logic (offline, no keys needed)
+        run: python -m unittest discover -s agents/tests -v
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check frontend JavaScript syntax
+        run: node --check app.js

@@ -1,0 +1,207 @@
+"""Acompanar — Fetch.ai uAgent for elderly-friendly health-insurance guidance.
+
+Stack for the Fetch.ai / Nebius / Luxor challenges:
+  * Fetch.ai uAgents + ASI:One Chat Protocol (this agent, Agentverse-ready).
+  * Nebius Token Factory (OpenAI-compatible) as the primary LLM provider.
+  * ASI Cloud (also OpenAI-compatible) as an automatic fallback provider.
+  * Offline deterministic demo mode when no API key is configured, so the
+    agent can be tested without network access or credentials.
+
+Secrets (API keys, AGENT_SEED) come from the environment / Agentverse
+secrets only. Never commit a real .env file.
+"""
+
+import os
+from datetime import datetime, timezone
+
+from dotenv import load_dotenv
+from openai import OpenAI
+from uagents import Agent, Context, Protocol
+from uagents_core.contrib.protocols.chat import (
+    ChatAcknowledgement,
+    ChatMessage,
+    TextContent,
+    chat_protocol_spec,
+)
+
+from domain import offline_response
+
+load_dotenv()
+
+SYSTEM_PROMPT = """Sos el Consultor de Acompanar, un agente que ayuda a personas mayores
+(y a familiares que acompanan) con tramites de obras sociales en Argentina.
+
+Reglas de respuesta:
+- Espanol claro, calido y simple. Frases cortas. De a un paso por vez.
+- Primero identifica: obra social (PAMI, IOMA, OSDE, Swiss Medical, Galeno u otra)
+  y tipo de tramite (medicamentos, autorizacion/turno, credencial, reclamo).
+  Si falta un dato, pregunta solo por ese dato.
+- Cuando puedas, da: documentos necesarios, siguiente mejor paso, y un consejo
+  practico (pedir numero de tramite, guardar copia, pedir motivo por escrito
+  ante una negativa).
+- Avisa que los requisitos varian por obra social y plan, y que hay que
+  confirmarlos en los canales oficiales.
+- Nunca pidas contrasenas, claves, datos bancarios ni DNI completo.
+  Si la persona los ofrece, decile que no los comparta.
+- No des diagnosticos medicos ni tratamientos, ni consejo legal definitivo.
+  Esto es orientacion general de tramites, no reemplaza a profesionales.
+- Si hay una urgencia de salud, deci que contacte de inmediato a su medico
+  de cabecera, a la guardia o al servicio de emergencias local.
+"""
+
+GENERATION_CONFIG = {
+    "temperature": 0.4,
+    "top_p": 0.9,
+    "max_tokens": 700,
+}
+
+
+def build_llm_client():
+    """Return (client, model, provider_name) or (None, None, 'offline').
+
+    Nebius Token Factory is the primary provider (OpenAI-compatible API);
+    ASI Cloud is the fallback. With neither key set, the agent runs in a
+    deterministic offline demo mode (see domain.offline_response).
+    """
+    nebius_key = os.getenv("NEBIUS_API_KEY")
+    if nebius_key:
+        client = OpenAI(
+            api_key=nebius_key,
+            base_url=os.getenv(
+                "NEBIUS_BASE_URL", "https://api.tokenfactory.nebius.com/v1/"
+            ),
+        )
+        model = os.getenv("NEBIUS_MODEL", "Qwen/Qwen3.5-397B-A17B")
+        return client, model, "nebius"
+
+    asi_key = os.getenv("ASICLOUD_API_KEY")
+    if asi_key:
+        client = OpenAI(
+            api_key=asi_key,
+            base_url=os.getenv(
+                "ASICLOUD_BASE_URL", "https://inference.asicloud.cudos.org/v1"
+            ),
+        )
+        model = os.getenv("ASICLOUD_MODEL", "asi1-mini")
+        return client, model, "asi-cloud"
+
+    return None, None, "offline"
+
+
+llm_client, MODEL_NAME, PROVIDER_NAME = build_llm_client()
+
+agent_kwargs = {
+    "name": "acompanar_consultor",
+    "port": int(os.getenv("AGENT_PORT", "8000")),
+    "mailbox": os.getenv("AGENT_MAILBOX", "true").lower() != "false",
+}
+agent_seed = os.getenv("AGENT_SEED")
+if agent_seed:
+    agent_kwargs["seed"] = agent_seed
+
+agent = Agent(**agent_kwargs)
+chat_proto = Protocol(spec=chat_protocol_spec)
+
+
+def generate_response(history, user_text: str) -> str:
+    if llm_client is None:
+        return offline_response(user_text)
+
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    for turn in (history or [])[-5:]:
+        role = turn.get("role")
+        text = turn.get("text")
+        if role in ("user", "assistant") and text:
+            messages.append({"role": role, "content": text})
+    messages.append({"role": "user", "content": user_text})
+
+    try:
+        response = llm_client.chat.completions.create(
+            model=MODEL_NAME,
+            messages=messages,
+            **GENERATION_CONFIG,
+        )
+        content = (response.choices[0].message.content or "").strip()
+        return content or offline_response(user_text)
+    except Exception as exc:  # provider/network error: degrade, do not crash
+        agent.logger.warning("LLM provider error (%s): %s", PROVIDER_NAME, exc)
+        return offline_response(user_text)
+
+
+@agent.on_event("startup")
+async def startup(ctx: Context):
+    ctx.storage.set("total_messages", 0)
+    ctx.storage.set("conversations", {})
+    ctx.logger.info("Acompanar consultant agent starting")
+    ctx.logger.info("Agent address: %s", ctx.agent.address)
+    ctx.logger.info("LLM provider: %s (model: %s)", PROVIDER_NAME, MODEL_NAME)
+    if PROVIDER_NAME == "offline":
+        ctx.logger.warning(
+            "No NEBIUS_API_KEY / ASICLOUD_API_KEY configured: running in "
+            "offline demo mode with deterministic guidance."
+        )
+
+
+@chat_proto.on_message(ChatMessage)
+async def handle_chat_message(ctx: Context, sender: str, msg: ChatMessage):
+    try:
+        user_text = next(
+            (item.text for item in msg.content if isinstance(item, TextContent)),
+            "",
+        )
+        if not user_text:
+            ctx.logger.warning("No text content in message")
+            return
+
+        await ctx.send(
+            sender,
+            ChatAcknowledgement(
+                timestamp=datetime.now(timezone.utc),
+                acknowledged_msg_id=msg.msg_id,
+            ),
+        )
+
+        conversations = ctx.storage.get("conversations") or {}
+        history = conversations.get(sender, [])
+        response_text = generate_response(history, user_text)
+
+        history.append({"role": "user", "text": user_text})
+        history.append({"role": "assistant", "text": response_text})
+        conversations[sender] = history[-10:]
+        ctx.storage.set("conversations", conversations)
+
+        total = ctx.storage.get("total_messages") or 0
+        ctx.storage.set("total_messages", total + 1)
+
+        await ctx.send(
+            sender,
+            ChatMessage(content=[TextContent(text=response_text, type="text")]),
+        )
+    except Exception as exc:
+        ctx.logger.error("Error processing message: %s", exc)
+        await ctx.send(
+            sender,
+            ChatMessage(
+                content=[
+                    TextContent(
+                        text=(
+                            "Tuve un problema generando la respuesta. "
+                            "Probá de nuevo, por favor."
+                        ),
+                        type="text",
+                    )
+                ]
+            ),
+        )
+
+
+@chat_proto.on_message(ChatAcknowledgement)
+async def handle_acknowledgement(ctx: Context, sender: str, msg: ChatAcknowledgement):
+    ctx.logger.debug("Acknowledged by sender: %s", msg.acknowledged_msg_id)
+
+
+agent.include(chat_proto, publish_manifest=True)
+
+
+if __name__ == "__main__":
+    agent.run()
