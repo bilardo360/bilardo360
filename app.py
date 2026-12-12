@@ -19,5 +19,7 @@ def home():
     """Make the shared Vercel URL open the real agent, not the old prototype."""
     return RedirectResponse(url="/agent.html", status_code=307)
 
+# Vite emits browser-only assets to dist/; local development stays source-based.
+static_dir = ROOT / "dist" if (ROOT / "dist").exists() else ROOT
 # API and /docs routes were registered before this catch-all static mount.
-app.mount("/", StaticFiles(directory=str(ROOT), html=True), name="static")
+app.mount("/", StaticFiles(directory=str(static_dir), html=True), name="static")

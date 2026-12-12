@@ -1,22 +1,36 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-AR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bilardo360 — Tu compañero para los trámites de salud</title>
   <meta name="description" content="Consultor agéntico para orientar trámites de obras sociales, paso a paso.">
   <link rel="stylesheet" href="agent.css">
-  <script src="agent-ui.js" defer></script>
+  <script type="module" src="agent-ui.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#chatMain">Saltar al chat</a>
   <main class="shell">
     <header class="header">
       <a class="brand" href="./" aria-label="Ir al inicio de Bilardo360">
-        <img class="brand-avatar" src="bilardo-avatar.svg" alt="">
+        <img class="brand-avatar" src="assets/bilardo/avatar-saludando.svg" alt="">
         <span><strong>Bilardo360</strong><small>Tu compañero para los trámites de salud</small></span>
       </a>
       <span class="safe-badge">No te pedimos contraseñas</span>
+      <div class="header-actions">
+        <button type="button" class="secondary header-button" id="fontButton">A+ Letra más grande</button>
+        <button type="button" class="secondary header-button" id="clearDataButton">Borrar mis datos</button>
+      </div>
     </header>
+    <section class="consent-card" id="consentNotice" aria-labelledby="consentTitle">
+      <img src="assets/bilardo/bilardo-saludando.svg" alt="Bilardo saludando">
+      <div>
+        <h2 id="consentTitle">Antes de empezar</h2>
+        <p>Bilardo360 no es PAMI, IOMA ni ninguna obra social. Te ayuda a entender y preparar trámites.</p>
+        <p>No guarda la conversación en el servidor. Si hay IA disponible, tu texto se procesa con ese proveedor. No escribas claves, DNI ni datos bancarios.</p>
+        <button type="button" class="primary" id="acceptConsent">Entiendo y quiero seguir</button>
+      </div>
+    </section>
 
     <section class="hero">
       <p class="eyebrow">TU GUÍA DE CONFIANZA</p>
@@ -25,11 +39,22 @@
     </section>
 
     <div class="grid">
-      <section class="chat-card" aria-label="Chat con el consultor">
+      <section class="chat-card" id="chatMain" aria-label="Chat con el consultor">
         <div class="chat-head">
-          <img class="avatar-image" src="bilardo-avatar.svg" alt="Bilardo, guía virtual">
+          <img class="avatar-image" id="bilardoAvatar" src="assets/bilardo/avatar-saludando.svg" alt="Bilardo saludando">
           <div><strong>Bilardo</strong><span id="connectionStatus">Tu guía para los trámites</span></div>
         </div>
+        <section class="mode-notice" id="modeNotice" hidden aria-live="polite">
+          <img src="assets/bilardo/avatar-cuidadoso.svg" alt="Bilardo cuidadoso">
+          <div>
+            <strong>Bilardo está con pocas fuerzas hoy.</strong>
+            <p>Puedo darte información general, pero no analizar tu caso a fondo.</p>
+            <div class="mode-actions">
+              <button type="button" class="secondary" id="limitedContinue">Entiendo, seguir igual</button>
+              <button type="button" class="primary" id="retryButton">Reintentar</button>
+            </div>
+          </div>
+        </section>
 
         <div class="messages" id="messages" aria-live="polite">
           <article class="message assistant">
@@ -50,11 +75,23 @@
           <textarea id="messageInput" rows="2" maxlength="4000" placeholder="Ej.: Necesito la receta para mi medicación crónica de PAMI"></textarea>
           <div class="composer-actions">
             <button class="secondary" type="button" id="voiceButton">🎙️ Hablar</button>
-            <button class="secondary" type="button" id="packetButton">Preparar paquete</button>
+            <button class="secondary" type="button" id="recordButton">🎙️ Grabar audio</button>
+            <button class="secondary" type="button" id="uploadButton">📎 Subir audio</button>
             <button class="primary" type="submit" id="sendButton">Enviar</button>
           </div>
         </form>
+        <input id="audioInput" type="file" accept="audio/*,.ogg,.opus,.m4a,.mp3,.wav,.webm,.aac" hidden>
         <p class="voice-status" id="voiceStatus" aria-live="polite"></p>
+        <section class="transcript-card" id="transcriptCard" hidden aria-labelledby="transcriptTitle">
+          <h2 id="transcriptTitle">Esto es lo que entendí</h2>
+          <p>Revisalo y corregilo si hace falta. El audio no se guarda.</p>
+          <label for="transcriptText">Transcripción</label>
+          <textarea id="transcriptText" rows="6"></textarea>
+          <div class="transcript-actions">
+            <button type="button" class="primary" id="confirmTranscript">Está bien, mandar</button>
+            <button type="button" class="secondary" id="discardTranscript">No, grabar de nuevo</button>
+          </div>
+        </section>
         <p class="privacy">No escribas DNI, número de afiliado, contraseñas, datos bancarios ni recetas reales.</p>
       </section>
 
@@ -93,7 +130,7 @@
         <p id="feedbackResult" aria-live="polite"></p>
       </div>
     </section>
-    <footer>Orientación general. No reemplaza a tu obra social, médico ni asesoramiento legal.</footer>
+    <footer>Bilardo360 no es PAMI, IOMA ni ninguna obra social. Es una ayuda para entender y preparar tus trámites. No reemplaza a tu obra social, médico ni asesoramiento legal.</footer>
   </main>
 </body>
 </html>

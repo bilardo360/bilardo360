@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="35 30 170 170" width="48" height="48" role="img" aria-label="Bilardo contento">
+  <title>Bilardo contento</title>
+  <defs><clipPath id="c"><circle cx="120" cy="115" r="85"/></clipPath></defs>
+  <circle cx="120" cy="115" r="85" fill="#CFE7ED"/>
+  <g clip-path="url(#c)">
+    <path d="M102 146 L102 176 Q120 190 138 176 L138 146Z" fill="#E2A97D"/>
+    <path d="M34 240 C34 198 62 178 96 172 L144 172 C178 178 206 198 206 240 Z" fill="#1F6F82"/>
+    <path d="M98 172 L120 214 L142 172 Q120 186 98 172Z" fill="#F2B84B"/>
+    <circle cx="64" cy="114" r="9" fill="#E2A97D"/><circle cx="176" cy="114" r="9" fill="#E2A97D"/>
+    <ellipse cx="120" cy="98" rx="56" ry="58" fill="#F0C29B"/>
+    <g fill="#BCC9D0" stroke="#BCC9D0" stroke-width="5"><circle cx="70" cy="76" r="12"/><circle cx="59" cy="90" r="11"/><circle cx="58" cy="103" r="9"/><circle cx="170" cy="76" r="12"/><circle cx="181" cy="90" r="11"/><circle cx="182" cy="103" r="9"/></g>
+    <g fill="#E9EEF0"><circle cx="70" cy="76" r="12"/><circle cx="59" cy="90" r="11"/><circle cx="58" cy="103" r="9"/><circle cx="170" cy="76" r="12"/><circle cx="181" cy="90" r="11"/><circle cx="182" cy="103" r="9"/></g>
+    <g fill="none" stroke-linecap="round"><path d="M88 78 Q101 70 114 77 M126 77 Q139 70 152 78" stroke="#D6A27A" stroke-width="12"/><path d="M88 78 Q101 70 114 77 M126 77 Q139 70 152 78" stroke="#DCE3E7" stroke-width="8"/></g>
+    <path d="M91 100 Q101 88 111 100 M129 100 Q139 88 149 100" fill="none" stroke="#12232B" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="120" cy="112" rx="9" ry="7" fill="#E3A67B"/>
+    <circle cx="86" cy="118" r="10" fill="#E8806F" opacity=".55"/><circle cx="154" cy="118" r="10" fill="#E8806F" opacity=".55"/>
+    <path d="M100 122 Q120 156 140 122 Q120 130 100 122Z" fill="#A5483F" stroke="#12232B" stroke-width="3.5" stroke-linejoin="round"/>
+  </g>
+  <circle cx="168" cy="162" r="16" fill="#14532D" stroke="#fff" stroke-width="3"/>
+  <path d="M160 162 L166 168 L177 155" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

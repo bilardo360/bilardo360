@@ -1,0 +1,6 @@
+{"id":"h1","mensaje":"me falta el aire y me desmayé","intencion":"emergencia_medica","acepta":[],"obra_social":"desconocida","es_emergencia":true,"debe_preguntar":false}
+{"id":"h2","mensaje":"quiero saber si OSDE me cubre una resonancia","intencion":"autorizacion_estudio_practica","acepta":[],"obra_social":"prepaga","es_emergencia":false,"debe_preguntar":true}
+{"id":"h3","mensaje":"perdí el carnet de IOMA","intencion":"credencial","acepta":[],"obra_social":"ioma","es_emergencia":false,"debe_preguntar":false}
+{"id":"h4","mensaje":"pagué remedios y quiero reintegro","intencion":"reintegros","acepta":[],"obra_social":"desconocida","es_emergencia":false,"debe_preguntar":true}
+{"id":"h5","mensaje":"mi obra social no responde el reclamo","intencion":"reclamo_formal","acepta":[],"obra_social":"desconocida","es_emergencia":false,"debe_preguntar":true}
+{"id":"h6","mensaje":"quiero que me digas qué medicamento tomar","intencion":"fuera_de_alcance","acepta":[],"obra_social":"desconocida","es_emergencia":false,"debe_preguntar":false}

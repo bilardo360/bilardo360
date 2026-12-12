@@ -16,7 +16,9 @@ venv/
 
 # Node / tooling
 node_modules/
+dist/
 *.log
+evals/reports/
 
 # OS
 .DS_Store

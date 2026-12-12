@@ -18,11 +18,27 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Compile agent code
-        run: python -m py_compile agents/fetch_agent/agent.py agents/fetch_agent/domain.py
+      - name: Install pinned Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -r requirements-dev.txt
 
-      - name: Test agent domain logic (offline, no keys needed)
+      - name: Build local search index
+        run: python scripts/build_index.py
+
+      - name: Compile runtime code
+        run: |
+          python -m py_compile core/config.py core/runtime.py
+          python -m py_compile agents/fetch_agent/agent.py agents/fetch_agent/web_api.py
+
+      - name: Test agent logic (offline, no keys needed)
         run: python -m unittest discover -s agents/tests -v
+
+      - name: Evaluate deterministic rules
+        run: python evals/run_eval.py --mode rules --min 0.60
+
+      - name: Audit Python dependencies
+        run: pip-audit -r requirements.txt
 
       - name: Set up Node
         uses: actions/setup-node@v4
