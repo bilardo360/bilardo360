@@ -13,7 +13,22 @@ const retryButton = document.getElementById("retryButton");
 const limitedContinue = document.getElementById("limitedContinue");
 const bilardoAvatar = document.getElementById("bilardoAvatar");
 const history = [];
+const STATE_KEY = "bilardo360_tramite_v1";
+let tramiteState = loadState();
 let lastMessage = "";
+
+function loadState() {
+  try {
+    return JSON.parse(localStorage.getItem(STATE_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveState(state) {
+  tramiteState = state || {};
+  localStorage.setItem(STATE_KEY, JSON.stringify(tramiteState));
+}
 
 function setBilardoState(state, label) {
   const allowed = new Set(["saludando", "pensando", "escuchando", "cuidadoso", "contento"]);
@@ -23,7 +38,7 @@ function setBilardoState(state, label) {
   if (label) status.textContent = label;
 }
 
-function addMessage(role, text, packetMeta) {
+function addMessage(role, text, packetMeta, sources) {
   const article = document.createElement("article");
   article.className = "message " + (role === "user" ? "user" : "assistant");
   if (packetMeta) {
@@ -36,6 +51,15 @@ function addMessage(role, text, packetMeta) {
   const p = document.createElement("p");
   p.textContent = text;
   article.appendChild(p);
+  if (sources?.length) {
+    const sourceNote = document.createElement("p");
+    sourceNote.className = "source-note";
+    const source = sources[0];
+    sourceNote.textContent = source.verificado
+      ? "Fuente: " + source.titulo + " — verificada el " + source.fecha_verificacion
+      : "Información sin verificar: confirmala con tu obra social.";
+    article.appendChild(sourceNote);
+  }
   if (packetMeta?.sandbox_session_id) {
     const meta = document.createElement("p");
     meta.className = "packet-label";
@@ -44,6 +68,19 @@ function addMessage(role, text, packetMeta) {
   }
   messages.appendChild(article);
   messages.scrollTop = messages.scrollHeight;
+}
+
+function renderChips(chips) {
+  const container = document.querySelector(".chips");
+  if (!chips?.length) return;
+  container.innerHTML = "";
+  chips.forEach((chip) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = chip;
+    button.addEventListener("click", () => send(chip));
+    container.appendChild(button);
+  });
 }
 
 async function send(text) {
@@ -59,12 +96,23 @@ async function send(text) {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message, history: history.slice(-10) }),
+      body: JSON.stringify({
+        message,
+        history: history.slice(-6),
+        estado_tramite: tramiteState,
+      }),
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || "No se pudo responder.");
-    addMessage("assistant", data.reply, data.action === "luxor_packet" ? data : null);
+    addMessage(
+      "assistant",
+      data.reply,
+      data.action === "luxor_packet" ? data : null,
+      data.fuentes,
+    );
     history.push({ role: "assistant", text: data.reply });
+    saveState(data.estado_tramite);
+    renderChips(data.chips);
     if (data.mode === "limitado") {
       modeNotice.hidden = false;
       setBilardoState("cuidadoso", "Información general");
