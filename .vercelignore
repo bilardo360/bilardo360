@@ -1,0 +1,12 @@
+# Secrets and local agent identity must never be uploaded with a deployment.
+.env
+.env.*
+agents/fetch_agent/.env
+integrations/fetchai/.venv-fetch/
+node_modules/
+dist/
+__pycache__/
+**/__pycache__/
+AGENTS.md
+docs/bilardo/
+plan-integracion-fetchai-nebius-luxor.md

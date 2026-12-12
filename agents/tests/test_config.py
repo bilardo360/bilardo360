@@ -1,6 +1,7 @@
 """Tests for central runtime configuration (§1.1)."""
 
 import sys
+import os
 import unittest
 from pathlib import Path
 
@@ -37,6 +38,20 @@ class SettingsTests(unittest.TestCase):
         health = LLMRuntime(settings).health()
         self.assertEqual(health["modules"]["uagents"], "off")
         self.assertEqual(health["modules"]["luxor"], "off")
+
+    def test_production_config_does_not_load_local_env_files(self):
+        previous = os.environ.get("VERCEL")
+        os.environ["VERCEL"] = "1"
+        try:
+            # Recreate config directly with no environment file. Vercel must
+            # receive only dashboard variables, never the developer .env.
+            settings = Settings(_env_file=None, llm_chain="rules")
+            self.assertFalse(settings.enable_uagents)
+        finally:
+            if previous is None:
+                os.environ.pop("VERCEL", None)
+            else:
+                os.environ["VERCEL"] = previous
 
 
 if __name__ == "__main__":

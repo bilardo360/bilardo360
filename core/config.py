@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from functools import lru_cache
+import os
 from pathlib import Path
 
 from pydantic import field_validator
@@ -10,16 +11,21 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SUPPORTED_PROVIDERS = ("nebius", "openai", "rules")
+LOCAL_ENV_FILES: tuple[Path, ...] = (
+    ()
+    if os.getenv("VERCEL")
+    else (
+        PROJECT_ROOT / ".env",
+        PROJECT_ROOT / "agents" / "fetch_agent" / ".env",
+    )
+)
 
 
 class Settings(BaseSettings):
     """All runtime settings. Models and credentials never have code defaults."""
 
     model_config = SettingsConfigDict(
-        env_file=(
-            PROJECT_ROOT / ".env",
-            PROJECT_ROOT / "agents" / "fetch_agent" / ".env",
-        ),
+        env_file=LOCAL_ENV_FILES,
         env_file_encoding="utf-8",
         extra="ignore",
     )
