@@ -25,7 +25,12 @@ from uagents_core.contrib.protocols.chat import (
     chat_protocol_spec,
 )
 
-from domain import offline_response, select_provider
+from domain import classify_text, offline_response, select_provider
+from luxor_sandbox import (
+    LuxorUnavailable,
+    create_packet_in_sandbox,
+    is_packet_request,
+)
 
 load_dotenv()
 
@@ -192,7 +197,39 @@ async def handle_chat_message(ctx: Context, sender: str, msg: ChatMessage):
 
         conversations = ctx.storage.get("conversations") or {}
         history = conversations.get(sender, [])
-        response_text = generate_response(history, user_text)
+
+        # An explicit, reviewable action that the user can invoke directly
+        # inside ASI:One. The agent gives itself a fresh Luxor Linux VM, builds
+        # a no-PII packet, validates its structure, returns the result, and
+        # terminates the VM. Normal chat never sends a message to Luxor.
+        if is_packet_request(user_text):
+            category = classify_text(user_text)
+            try:
+                session_id, packet = create_packet_in_sandbox(user_text, category)
+                response_text = (
+                    "Listo: preparé y validé un borrador de paquete en una "
+                    "computadora Linux aislada de Luxor Agent Cloud "
+                    f"(sesión {session_id}). Revisalo antes de usarlo: no "
+                    "presenté ni envié nada a la obra social.\n\n"
+                    + packet
+                )
+            except LuxorUnavailable as exc:
+                response_text = (
+                    "Puedo preparar el paquete usando mi computadora Linux "
+                    "aislada, pero todavía no está conectada. "
+                    f"{exc}\n\n"
+                    "Mientras tanto, puedo darte la misma checklist acá. "
+                    "No compartas datos sensibles."
+                )
+            except Exception as exc:
+                ctx.logger.error("Luxor sandbox action failed: %s", exc)
+                response_text = (
+                    "No pude completar la preparación en la computadora "
+                    "aislada. No se presentó ni se envió ningún trámite. "
+                    "Probá de nuevo o seguí con la checklist local."
+                )
+        else:
+            response_text = generate_response(history, user_text)
 
         history.append({"role": "user", "text": user_text})
         history.append({"role": "assistant", "text": response_text})

@@ -8,7 +8,7 @@ Este documento conecta el prototipo **Acompañar** con el stack pedido para los 
 |---|---|---|
 | **Fetch.ai** (uAgents + Agentverse + ASI:One) | El “Consultor” como agente Fetch: protocolo de chat de ASI:One, mailbox/registro en Agentverse, descubrible desde ASI:One. | `agents/fetch_agent/agent.py` |
 | **Nebius** (Token Factory) | El LLM que razona y redacta dentro del agente, vía API compatible con OpenAI. Proveedor principal en modo `auto`; **OpenAI** externo seleccionable con `LLM_PROVIDER=openai`; ASI Cloud (`asi1-mini`) es fallback; sin claves corre un modo demo offline determinístico. | `build_llm_client()` en `agent.py`; lógica de dominio en `domain.py` |
-| **Luxor Agent Cloud** | Cómputo de desarrollo/CI: runners de GitHub Actions donde corre la verificación en cada push/PR, revisión de código por IA y sandboxes efímeros. No hostea públicamente al agente: eso es Agentverse. | `.github/workflows/ci.yml` (`runs-on: luxor-ubuntu-medium-4c-8g`) |
+| **Luxor Agent Cloud** | Una computadora Linux aislada por acción: el agente crea una Sandbox efímera para generar y validar el paquete de trámite cuando el usuario escribe “preparar paquete”. También aporta CI en GitHub Actions. No hostea públicamente al agente: eso es Agentverse. | `agents/fetch_agent/luxor_sandbox.py`; `.github/workflows/ci.yml` |
 | **Frontend** (esta raíz) | Prototipo web para personas mayores/familiares: pasos, documentos, plan, nota y seguimiento local. | `index.html`, `styles.css`, `app.js` |
 
 Flujo: `persona/familiar → ASI:One o web → agente Fetch (Agentverse) → Nebius Token Factory → respuesta guiada`. Cada push/PR al repo → `GitHub Actions sobre runner Luxor → tests offline del dominio + chequeos`.
@@ -29,7 +29,28 @@ Si preferís GitHub CLI: instalalo, corré `gh auth login` en **tu** terminal (e
 
 Nunca subas `.env` ni claves: están en `.gitignore` y solo se commitea `.env.example` con nombres de variables.
 
-## 2. Luxor Agent Cloud (CI sobre el repo)
+## 2. Luxor Agent Cloud (computadora Linux del agente + CI)
+
+### Sandbox: requisito del desafío “Give your agent a computer”
+
+1. Creá tu cuenta en [app.luxor.ai](https://app.luxor.ai) y generá una API key
+   de Sandbox (formato `lx_...` o `tk_...`).
+2. Pegala **solo** en `agents/fetch_agent/.env` como
+   `LUXOR_API_KEY=lx_...`, o en los secretos de Agentverse al desplegar.
+   Nunca en GitHub, el código ni el chat.
+3. Instalá las dependencias (`py -m pip install -r requirements.txt`) y corré
+   el agente. Desde ASI:One enviá: **“Preparar paquete para mi medicación
+   crónica”**.
+4. El agente crea una VM Linux efímera, ejecuta una generación/validación de
+   un borrador de paquete, devuelve su salida a la conversación y destruye la
+   VM. Para proteger datos de salud, la VM recibe solo la categoría del
+   trámite y la checklist genérica: no el mensaje original, DNI, número de
+   afiliado, receta, clave ni datos bancarios.
+
+Guardá para la demo: captura de ASI:One con la acción, el resultado que dice
+“computadora Linux aislada de Luxor” y el ID de sesión de la VM.
+
+### CI sobre el repo
 
 1. Creá tu cuenta en [app.luxor.ai](https://app.luxor.ai/auth/registration/).
 2. En el dashboard: **Runners → conectar GitHub**. Instalá la GitHub App de Luxor Agent Cloud autorizando **solo este repositorio**.
@@ -71,7 +92,7 @@ Dejá estos links en la entrega (sin ninguna clave):
 - [ ] URL pública del repo en GitHub, con este `README.md` y `.github/workflows/ci.yml`.
 - [ ] Agente Fetch publicado: nombre (`acompanar_consultor`) y dirección `agent1q...`, más captura/video corto de la conversación en ASI:One.
 - [ ] Nebius: modelo configurado (`NEBIUS_MODEL`, solo el nombre) y una corrida exitosa redactada/logueada sin mostrar la clave.
-- [ ] Luxor: link a una corrida **exitosa** del workflow CI en GitHub Actions sobre el runner `luxor-ubuntu-medium-4c-8g` (y, si abre revisión de código en un PR, ese link también).
+- [ ] Luxor: captura de la acción “preparar paquete” ejecutada en una Sandbox (con ID de sesión y resultado), más link a una corrida **exitosa** del workflow CI en GitHub Actions sobre el runner `luxor-ubuntu-medium-4c-8g`.
 - [ ] Demo del frontend: cómo abrir `index.html` o el servidor local, según el `README.md` raíz.
 
 ## Problemas típicos

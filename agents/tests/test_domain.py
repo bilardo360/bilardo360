@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "fetch_agent"))
 
 from domain import checklist_for, classify_text, offline_response, select_provider  # noqa: E402
+from luxor_sandbox import build_packet_payload, is_packet_request  # noqa: E402
 
 
 class ClassifyTextTests(unittest.TestCase):
@@ -88,6 +89,22 @@ class SelectProviderTests(unittest.TestCase):
 
     def test_alias_asi(self):
         self.assertEqual(select_provider("asicloud", {"asi-cloud"}), "asi-cloud")
+
+
+class LuxorToolBoundaryTests(unittest.TestCase):
+    def test_packet_trigger_requires_explicit_action(self):
+        self.assertTrue(is_packet_request("Preparar paquete para mi receta"))
+        self.assertTrue(is_packet_request("/sandbox reclamo"))
+        self.assertFalse(is_packet_request("Necesito una receta"))
+
+    def test_payload_excludes_original_user_message(self):
+        payload = build_packet_payload(
+            "Mi DNI es 123 y necesito ayuda", "medicamentos"
+        )
+        self.assertEqual(payload["category"], "medicamentos")
+        self.assertIn("Receta vigente", " ".join(payload["checklist"]))
+        self.assertNotIn("Mi DNI", str(payload))
+        self.assertNotIn("123", str(payload))
 
 
 if __name__ == "__main__":
