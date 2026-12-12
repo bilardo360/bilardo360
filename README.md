@@ -8,7 +8,7 @@ Prototipo web mobile-first para ayudar a **personas mayores** (y a familiares/cu
 
 Un agente guía ("el Consultor") conduce un flujo único, en 5 pasos:
 
-1. **Para quién / obra social** — PAMI, IOMA, OSDE, Swiss Medical, Galeno, otra o "no sé todavía".
+1. **Para quién / obra social** — PAMI, IOMA, OSDE, Swiss Medical, Galeno, otra o "no sé todavía". **"Otra" abre un buscador de coberturas**: se puede filtrar por provincia (24 jurisdicciones) o buscar por nombre/sigla, sin saber la sigla. Cada resultado indica si el nombre está confirmado en la base o marcado *"a confirmar en fuente oficial"*.
 2. **Trámite** — todos los flujos pedidos:
    - Medicamentos (receta, medicación crónica, farmacia, negativa de cobertura)
    - Autorización o turno (estudios, prácticas, especialistas, demoras/rechazos)
@@ -47,7 +47,7 @@ No necesita backend, cuentas ni claves para esta etapa.
 
 ## Stack para los desafíos: Fetch.ai + Nebius + Luxor Agent Cloud
 
-El prototipo web se complementa con un agente **Fetch.ai** (uAgents + Chat Protocol de ASI:One, publicable en Agentverse) cuyo LLM principal corre en **Nebius Token Factory** (API compatible con OpenAI; fallback ASI Cloud y modo demo offline sin claves), y la verificación del repo corre en CI sobre **Luxor Agent Cloud** (runner `luxor-ubuntu-medium-4c-8g` en `.github/workflows/ci.yml`).
+El prototipo web se complementa con un agente **Fetch.ai** (uAgents + Chat Protocol de ASI:One, publicable en Agentverse) cuyo LLM principal corre en **Nebius Token Factory** (API compatible con OpenAI; OpenAI externo seleccionable con `LLM_PROVIDER=openai`, fallback ASI Cloud y modo demo offline sin claves), y la verificación del repo corre en CI sobre **Luxor Agent Cloud** (runner `luxor-ubuntu-medium-4c-8g` en `.github/workflows/ci.yml`).
 
 - Agente: `agents/fetch_agent/agent.py` (dominio testeable sin red en `domain.py`, tests en `agents/tests/`).
 - Paso a paso de conexión de cuentas, secretos y evidencia para la entrega: [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md).
@@ -80,3 +80,9 @@ Reglas de diseño a sostener en el producto real:
 4. Recién ahí, pensar integraciones o automatizaciones, siempre con aprobación humana por trámite.
 
 Estructura del prototipo: `index.html` (pantallas y pasos), `styles.css` (diseño accesible, letra grande, alto contraste), `app.js` (agente guía, checklists, planes, notas, voz y guardado local).
+
+### Base de coberturas
+
+- `fichas-coberturas-ar.md`: fichas por cobertura (PAMI, nacionales, monotributo, prepagas, las 24 jurisdicciones, CUD/discapacidad, alto costo y emergencias), con tabla resumen, correcciones a las bases y lista de pendientes de verificación. **Ningún dato fue contrastado online**: lo no confirmado queda marcado `[VERIFICAR]` con fecha `12/12/2026`.
+- `app.js` carga la tabla resumen en `COBERTURAS` (29 entradas). 5 están en estado `a-verificar` (nombre oficial sin confirmar): CABA, San Juan, Santa Cruz, Santiago del Estero y Tucumán. Formosa es IASEP (`iasep.gob.ar`) y La Pampa es SEMPRE/ISS (`isslapampa.gob.ar`), confirmados en fuente oficial el 12/12/2026.
+- Cuando una cobertura está `a-verificar`, el plan del paso 5 agrega un paso para confirmar el nombre y el canal oficial en el padrón RNAS (ex RNOS) de la SSS.

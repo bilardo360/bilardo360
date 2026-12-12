@@ -135,11 +135,56 @@ function yesNoOptions() {
   ];
 }
 
+// Coberturas cargadas desde fichas-coberturas-ar.md (seccion 4).
+// estado: 'confirmado-fuente' = nombre y canal confirmados en fuente oficial (verificacion-fuentes.md, 12/12/2026).
+//         'confirmado-en-base' = el nombre figura en la base del proyecto, sin contraste externo.
+//         'a-verificar' = el nombre oficial todavia no esta confirmado.
+// En todos los casos los requisitos deben confirmarse en SSS/RNAS o sitio oficial.
+const VERIFICACION = {
+  fecha: '12/12/2026',
+  nota: 'requisitos a confirmar en fuente oficial',
+};
+
+const COBERTURAS = [
+  { sigla: 'PAMI', nombre: 'Instituto Nacional de Servicios Sociales para Jubilados y Pensionados', lugar: 'Nacional', tipo: 'Nacional', cubre: 'Personas jubiladas y pensionadas, y familiares a cargo', estado: 'confirmado-fuente', canal: 'pami.org.ar · 138 · Mi PAMI · agencias/UGL' },
+  { sigla: 'OSECAC', nombre: 'Obra Social de Empleados de Comercio y Actividades Civiles', lugar: 'Nacional', tipo: 'Nacional por actividad', cubre: 'Trabajadores de comercio y su grupo familiar', estado: 'confirmado-en-base' },
+  { sigla: 'OSDEPYM', nombre: 'Obra Social del Personal de Farmacia', lugar: 'Nacional', tipo: 'Nacional por actividad', cubre: 'Personal de farmacia y su grupo familiar', estado: 'confirmado-en-base' },
+  { sigla: 'Monotributo', nombre: 'Obra social elegida en el monotributo', lugar: 'Nacional', tipo: 'Régimen', cubre: 'Monotributistas y grupo familiar según el caso', estado: 'confirmado-en-base' },
+  { sigla: 'Prepaga', nombre: 'Empresa de medicina prepaga (OSDE, Swiss Medical, Galeno y otras)', lugar: 'Nacional', tipo: 'Prepaga', cubre: 'Quien contrata el plan, con o sin derivación de aportes', estado: 'confirmado-en-base' },
+
+  { sigla: 'IOMA', nombre: 'Instituto de Obra Médico Asistencial', lugar: 'Buenos Aires', tipo: 'Provincial', cubre: 'Empleados públicos y jubilados provinciales, y adherentes', estado: 'confirmado-en-base' },
+  { sigla: 'CABA', nombre: 'Obra social de la Ciudad (nombre a confirmar)', lugar: 'CABA', tipo: 'Provincial', cubre: 'Empleados de la Ciudad; el resto depende de la actividad', estado: 'a-verificar' },
+  { sigla: 'OSEP Catamarca', nombre: 'Obra Social de Empleados Públicos de Catamarca', lugar: 'Catamarca', tipo: 'Provincial', cubre: 'Empleados públicos y jubilados provinciales', estado: 'confirmado-en-base' },
+  { sigla: 'INSSSEP', nombre: 'Instituto de Seguridad Social, Seguros y Préstamos', lugar: 'Chaco', tipo: 'Provincial', cubre: 'Empleados públicos y jubilados provinciales', estado: 'confirmado-en-base' },
+  { sigla: 'SEROS', nombre: 'Servicio de Obras Sociales', lugar: 'Chubut', tipo: 'Provincial', cubre: 'Empleados públicos, jubilados y adherentes', estado: 'confirmado-en-base' },
+  { sigla: 'APROSS', nombre: 'Administración Provincial del Seguro de Salud', lugar: 'Córdoba', tipo: 'Provincial', cubre: 'Empleados públicos, jubilados y adherentes', estado: 'confirmado-en-base' },
+  { sigla: 'IOSCOR', nombre: 'Instituto de Obra Social de Corrientes', lugar: 'Corrientes', tipo: 'Provincial', cubre: 'Empleados públicos y jubilados provinciales', estado: 'confirmado-en-base' },
+  { sigla: 'IOSPER', nombre: 'Instituto de Obra Social de la Provincia de Entre Ríos', lugar: 'Entre Ríos', tipo: 'Provincial', cubre: 'Empleados públicos, jubilados y adherentes', estado: 'confirmado-en-base' },
+  { sigla: 'IASEP', nombre: 'Instituto de Asistencia Social para Empleados Públicos', lugar: 'Formosa', tipo: 'Provincial', cubre: 'Empleados públicos provinciales y su grupo familiar', estado: 'confirmado-fuente', canal: 'iasep.gob.ar' },
+  { sigla: 'ISJ', nombre: 'Instituto de Seguros de Jujuy', lugar: 'Jujuy', tipo: 'Provincial', cubre: 'Empleados públicos, jubilados y adherentes', estado: 'confirmado-en-base' },
+  { sigla: 'ISS La Pampa', nombre: 'Servicio Médico Previsional (SEMPRE)', lugar: 'La Pampa', tipo: 'Provincial', cubre: 'Empleados públicos y jubilados provinciales', estado: 'confirmado-fuente', canal: 'isslapampa.gob.ar' },
+  { sigla: 'APOS', nombre: 'Administración Provincial de Obra Social', lugar: 'La Rioja', tipo: 'Provincial', cubre: 'Empleados públicos y jubilados provinciales', estado: 'confirmado-en-base' },
+  { sigla: 'OSEP Mendoza', nombre: 'Obra Social de Empleados Públicos de Mendoza', lugar: 'Mendoza', tipo: 'Provincial', cubre: 'Empleados públicos, jubilados y adherentes', estado: 'confirmado-en-base' },
+  { sigla: 'IPS Misiones', nombre: 'Instituto de Previsión Social de Misiones', lugar: 'Misiones', tipo: 'Provincial', cubre: 'Afiliados al IPS: empleados públicos y jubilados provinciales', estado: 'confirmado-en-base' },
+  { sigla: 'ISSN', nombre: 'Instituto de Seguridad Social de Neuquén', lugar: 'Neuquén', tipo: 'Provincial', cubre: 'Empleados públicos, jubilados y adherentes', estado: 'confirmado-en-base' },
+  { sigla: 'IPROSS', nombre: 'Instituto Provincial de Obra Social', lugar: 'Río Negro', tipo: 'Provincial', cubre: 'Empleados públicos, jubilados y adherentes', estado: 'confirmado-en-base' },
+  { sigla: 'IPS Salta', nombre: 'Instituto Provincial de Salud de Salta', lugar: 'Salta', tipo: 'Provincial', cubre: 'Empleados públicos, jubilados y adherentes', estado: 'confirmado-en-base' },
+  { sigla: 'San Juan', nombre: 'Obra Social de la Provincia de San Juan (nombre a confirmar)', lugar: 'San Juan', tipo: 'Provincial', cubre: 'Empleados públicos y jubilados provinciales', estado: 'a-verificar' },
+  { sigla: 'DOSEP', nombre: 'Dirección de Obra Social del Estado Provincial', lugar: 'San Luis', tipo: 'Provincial', cubre: 'Empleados públicos, jubilados y adherentes', estado: 'confirmado-en-base' },
+  { sigla: 'CSS', nombre: 'Caja de Servicios Sociales', lugar: 'Santa Cruz', tipo: 'Provincial', cubre: 'Empleados públicos y jubilados provinciales', estado: 'a-verificar' },
+  { sigla: 'IAPOS', nombre: 'Instituto Autárquico Provincial de Obra Social', lugar: 'Santa Fe', tipo: 'Provincial', cubre: 'Empleados públicos, jubilados y adherentes', estado: 'confirmado-en-base' },
+  { sigla: 'Santiago del Estero', nombre: 'Obra social provincial de Santiago del Estero (nombre a confirmar)', lugar: 'Santiago del Estero', tipo: 'Provincial', cubre: 'Empleados públicos y jubilados provinciales', estado: 'a-verificar' },
+  { sigla: 'OSEF', nombre: 'Obra Social del Estado Fueguino', lugar: 'Tierra del Fuego', tipo: 'Provincial', cubre: 'Empleados públicos, jubilados y adherentes', estado: 'confirmado-en-base' },
+  { sigla: 'Subsidio de Salud', nombre: 'Subsidio de Salud / SIPROSA (nombre a confirmar)', lugar: 'Tucumán', tipo: 'Provincial', cubre: 'Empleados públicos y jubilados provinciales', estado: 'a-verificar' },
+];
+
 const state = {
   step: 1,
   forWho: 'para-mi',
   personName: '',
   obraSocial: '',
+  cobertura: null,
+
   tramite: '',
   answers: {},
   docsChecked: {},
@@ -174,6 +219,14 @@ const els = {
   savedMsg: document.getElementById('savedMsg'),
   casesList: document.getElementById('casesList'),
   casesEmpty: document.getElementById('casesEmpty'),
+  obraSearch: document.getElementById('obraSearch'),
+  obraSelectedNote: document.getElementById('obraSelectedNote'),
+  obraSearchTitle: document.getElementById('obraSearchTitle'),
+  obraSearchInput: document.getElementById('obraSearchInput'),
+  obraProvinciaSelect: document.getElementById('obraProvinciaSelect'),
+  obraSearchCount: document.getElementById('obraSearchCount'),
+  obraSearchResults: document.getElementById('obraSearchResults'),
+  obraSearchClose: document.getElementById('obraSearchClose'),
 };
 
 function esc(value) {
@@ -239,7 +292,13 @@ function onGroupButtonClick(btn) {
     return;
   }
   if (group === 'obraSocial') {
+    if (value === 'Otra obra social') {
+      openObraSearch();
+      return;
+    }
     state.obraSocial = value;
+    state.cobertura = null;
+    showObraSelectedNote();
     selectInGroup(group, value);
     setAgent(
       value === 'No sé todavía'
@@ -257,6 +316,123 @@ function onGroupButtonClick(btn) {
 document.querySelectorAll('[data-group]').forEach((btn) => {
   btn.addEventListener('click', () => onGroupButtonClick(btn));
 });
+
+// --- Buscador de coberturas (reemplaza el cajón "Otra") ---
+
+function normalizeText(value) {
+  return String(value || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
+
+function openObraSearch() {
+  els.obraSearch.hidden = false;
+  updateObraResults();
+  setAgent(
+    'Buscamos juntas: elegí la provincia o escribí el nombre, sin apuro.',
+    'Tocá tu cobertura en la lista. Si no aparece, elegí "No sé cuál es".'
+  );
+  els.obraSearchTitle.focus({ preventScroll: true });
+  els.obraSearch.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closeObraSearch() {
+  els.obraSearch.hidden = true;
+  document.getElementById('obraSocialOptions').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function updateObraResults() {
+  const q = normalizeText(els.obraSearchInput.value);
+  const lugar = els.obraProvinciaSelect.value;
+  const lista = COBERTURAS.filter((c) => {
+    if (lugar && c.lugar !== lugar) return false;
+    if (!q) return true;
+    return normalizeText(c.sigla + ' ' + c.nombre + ' ' + c.lugar + ' ' + c.tipo).includes(q);
+  });
+
+  els.obraSearchResults.innerHTML = '';
+  els.obraSearchCount.textContent = lista.length
+    ? lista.length + (lista.length === 1 ? ' cobertura encontrada.' : ' coberturas encontradas.')
+    : 'No encontramos coincidencias. Probá con otra provincia o elegí "No sé cuál es".';
+
+  lista.forEach((c) => {
+    const activa = !!(state.cobertura && state.cobertura.nombre === c.nombre);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'choice-card obra-result' + (activa ? ' selected' : '');
+    btn.setAttribute('aria-pressed', activa ? 'true' : 'false');
+
+    const sigla = document.createElement('span');
+    sigla.className = 'choice-title';
+    sigla.textContent = c.sigla;
+
+    const desc = document.createElement('span');
+    desc.className = 'choice-desc';
+    desc.textContent = c.lugar + ' · ' + c.cubre;
+
+    btn.appendChild(sigla);
+    btn.appendChild(desc);
+
+    if (c.estado === 'a-verificar') {
+      const warn = document.createElement('span');
+      warn.className = 'obra-warn';
+      warn.textContent = 'Nombre a confirmar en fuente oficial';
+      btn.appendChild(warn);
+    }
+
+    btn.addEventListener('click', () => selectCobertura(c));
+    els.obraSearchResults.appendChild(btn);
+  });
+}
+
+function coberturaLabel(c) {
+  if (!c) return '';
+  return c.sigla === c.lugar ? c.sigla : c.sigla + ' (' + c.lugar + ')';
+}
+
+function selectCobertura(c) {
+  state.obraSocial = c.sigla;
+  state.cobertura = { sigla: c.sigla, nombre: c.nombre, lugar: c.lugar, estado: c.estado, canal: c.canal || '' };
+  selectInGroup('obraSocial', 'Otra obra social');
+  showObraSelectedNote();
+  closeObraSearch();
+
+  let aviso;
+  if (c.estado === 'a-verificar') {
+    aviso = 'Ojo: el nombre exacto no está confirmado. Va como primer paso verificar en el padrón de la SSS.';
+  } else if (c.canal) {
+    aviso = 'Canal oficial: ' + c.canal + '. Los requisitos puntuales se confirman ahí.';
+  } else {
+    aviso = 'El nombre coincide con nuestra base. Los canales y requisitos se confirman en el sitio oficial.';
+  }
+
+  setAgent(
+    'Anotado: ' + coberturaLabel(c) + '. ' + c.cubre + '. ' + aviso,
+    'Ahora elegí qué trámite necesitás.'
+  );
+}
+
+function showObraSelectedNote() {
+  if (!els.obraSelectedNote) return;
+  if (!state.cobertura) {
+    els.obraSelectedNote.hidden = true;
+    els.obraSelectedNote.textContent = '';
+    return;
+  }
+  const c = state.cobertura;
+  let extra = '.';
+  if (c.estado === 'a-verificar') extra = '. Nombre a confirmar en fuente oficial.';
+  else if (c.canal) extra = '. Canal oficial: ' + c.canal + '.';
+
+  els.obraSelectedNote.hidden = false;
+  els.obraSelectedNote.textContent = 'Elegiste: ' + coberturaLabel(c) + extra;
+}
+
+els.obraSearchInput.addEventListener('input', updateObraResults);
+els.obraProvinciaSelect.addEventListener('change', updateObraResults);
+els.obraSearchClose.addEventListener('click', closeObraSearch);
 
 els.personNameInput.addEventListener('input', () => {
   state.personName = els.personNameInput.value.trim();
@@ -491,7 +667,13 @@ function buildPlan() {
     push('Llevá todo papel o mensaje que te hayan dado: con eso evitás vueltas y duplicados.');
   }
 
+  if (state.cobertura && state.cobertura.canal) {
+    push('Canal oficial de ' + obra + ' (confirmado al ' + VERIFICACION.fecha + '): ' + state.cobertura.canal + '. Llevá DNI y credencial.');
+  }
   push('Verificá el canal oficial de ' + obra + ': el teléfono o sitio impreso en la credencial, o la sucursal más cercana. Este prototipo no te pide claves ni envía nada por vos.');
+  if (state.cobertura && state.cobertura.estado === 'a-verificar') {
+    push('Antes de ir, confirmá el nombre y el canal oficial de ' + obra + ' en el padrón RNAS (ex RNOS) de la SSS o en la delegación de tu provincia. Ese dato está marcado como "a confirmar" al ' + VERIFICACION.fecha + '.'); 
+  }
   push('Al presentar el pedido, pedí número de trámite, fecha de presentación y plazo estimado de respuesta. Anotalo todo.');
   push('Guardá copia o foto de cada papel entregado y de cada comprobante que recibas.');
   push(state.followDate
@@ -535,7 +717,9 @@ function formatDate(iso) {
 }
 
 function renderSummary() {
-  els.summaryObra.textContent = obraLabel();
+  els.summaryObra.textContent = state.cobertura
+    ? coberturaLabel(state.cobertura)
+    : obraLabel();
   els.summaryTramite.textContent = tramiteLabel();
   els.summaryForWho.textContent = state.forWho === 'para-familiar' ? 'Ayudo a un familiar' : 'Para mí';
   els.planList.innerHTML = '';
@@ -687,10 +871,16 @@ function loadCase(id) {
   const found = loadCases().find((c) => c.id === id);
   if (!found) return;
   Object.assign(state, JSON.parse(JSON.stringify(found.state)));
+  if (!found.state.cobertura) state.cobertura = null;
   state.step = 1;
 
   selectInGroup('forWho', state.forWho);
-  if (state.obraSocial) selectInGroup('obraSocial', state.obraSocial);
+  if (state.cobertura) {
+    selectInGroup('obraSocial', 'Otra obra social');
+  } else if (state.obraSocial) {
+    selectInGroup('obraSocial', state.obraSocial);
+  }
+  showObraSelectedNote();
   if (state.tramite) selectInGroup('tramite', state.tramite);
   els.personNameInput.value = state.personName || '';
   els.followDate.value = state.followDate || '';

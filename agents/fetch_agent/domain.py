@@ -18,6 +18,38 @@ CATEGORY_LABELS = {
     "orientacion": "orientación general",
 }
 
+PROVIDER_ORDER = ("nebius", "openai", "asi-cloud")
+
+_PROVIDER_ALIASES = {
+    "nebius": "nebius",
+    "token-factory": "nebius",
+    "token_factory": "nebius",
+    "openai": "openai",
+    "asi": "asi-cloud",
+    "asi-cloud": "asi-cloud",
+    "asicloud": "asi-cloud",
+}
+
+
+def select_provider(preferred, available) -> str:
+    """Choose the LLM provider for the agent.
+
+    ``available`` is the set of provider names whose API key is configured.
+    ``preferred`` comes from LLM_PROVIDER: empty/"auto" picks Nebius first
+    (challenge stack), then OpenAI, then ASI Cloud. An explicit provider
+    is honored only when its key exists; otherwise falls back to offline.
+    """
+    available = set(available or ())
+    pref = str(preferred or "").strip().lower()
+    if pref in ("", "auto"):
+        for name in PROVIDER_ORDER:
+            if name in available:
+                return name
+        return "offline"
+    resolved = _PROVIDER_ALIASES.get(pref, pref)
+    return resolved if resolved in available else "offline"
+
+
 _KEYWORDS = {
     "reclamo": (
         "reintegro", "reclamo", "me negaron", "negaron", "rechaz", "me cobraron",

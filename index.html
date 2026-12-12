@@ -101,8 +101,55 @@
             <button type="button" class="choice-card" data-group="obraSocial" data-value="OSDE" aria-pressed="false"><span class="choice-title">OSDE</span><span class="choice-desc">Obra social de ejecutivos</span></button>
             <button type="button" class="choice-card" data-group="obraSocial" data-value="Swiss Medical" aria-pressed="false"><span class="choice-title">Swiss Medical</span><span class="choice-desc">Cobertura de salud</span></button>
             <button type="button" class="choice-card" data-group="obraSocial" data-value="Galeno" aria-pressed="false"><span class="choice-title">Galeno</span><span class="choice-desc">Cobertura de salud</span></button>
-            <button type="button" class="choice-card" data-group="obraSocial" data-value="Otra obra social" aria-pressed="false"><span class="choice-title">Otra</span><span class="choice-desc">Cualquier otra cobertura</span></button>
+            <button type="button" class="choice-card" data-group="obraSocial" data-value="Otra obra social" aria-pressed="false"><span class="choice-title">Otra</span><span class="choice-desc">Buscarla por provincia o por nombre</span></button>
             <button type="button" class="choice-card choice-card-wide" data-group="obraSocial" data-value="No sé todavía" aria-pressed="false"><span class="choice-title">No sé cuál es</span><span class="choice-desc">No importa: empezamos igual y lo confirmamos en el primer paso</span></button>
+          </div>
+
+          <p class="obra-selected" id="obraSelectedNote" hidden></p>
+
+          <div class="obra-search" id="obraSearch" hidden>
+            <h3 class="obra-search-title" id="obraSearchTitle" tabindex="-1">Buscar otra cobertura</h3>
+            <p class="panel-intro">Elegí por provincia o escribí el nombre. No hace falta saber la sigla.</p>
+
+            <label class="field-label" for="obraProvinciaSelect">Provincia</label>
+            <select class="text-input" id="obraProvinciaSelect">
+              <option value="">Todas</option>
+              <option value="Nacional">Nacional (todo el país)</option>
+              <option value="Buenos Aires">Buenos Aires</option>
+              <option value="CABA">Ciudad de Buenos Aires</option>
+              <option value="Catamarca">Catamarca</option>
+              <option value="Chaco">Chaco</option>
+              <option value="Chubut">Chubut</option>
+              <option value="Córdoba">Córdoba</option>
+              <option value="Corrientes">Corrientes</option>
+              <option value="Entre Ríos">Entre Ríos</option>
+              <option value="Formosa">Formosa</option>
+              <option value="Jujuy">Jujuy</option>
+              <option value="La Pampa">La Pampa</option>
+              <option value="La Rioja">La Rioja</option>
+              <option value="Mendoza">Mendoza</option>
+              <option value="Misiones">Misiones</option>
+              <option value="Neuquén">Neuquén</option>
+              <option value="Río Negro">Río Negro</option>
+              <option value="Salta">Salta</option>
+              <option value="San Juan">San Juan</option>
+              <option value="San Luis">San Luis</option>
+              <option value="Santa Cruz">Santa Cruz</option>
+              <option value="Santa Fe">Santa Fe</option>
+              <option value="Santiago del Estero">Santiago del Estero</option>
+              <option value="Tierra del Fuego">Tierra del Fuego</option>
+              <option value="Tucumán">Tucumán</option>
+            </select>
+
+            <label class="field-label" for="obraSearchInput">Buscar por nombre o sigla <span>(opcional)</span></label>
+            <input class="text-input" id="obraSearchInput" type="search" autocomplete="off" placeholder="Ej.: IOMA, PAMI, SEROS">
+
+            <p class="panel-intro obra-count" id="obraSearchCount" aria-live="polite"></p>
+            <div class="obra-results" id="obraSearchResults" role="group" aria-label="Coberturas encontradas"></div>
+
+            <p class="obra-disclaimer">Datos orientativos al 12/12/2026. Las coberturas marcadas “a confirmar” todavía no tienen nombre oficial verificado. Para confirmar cualquier dato usá el padrón RNAS (ex RNOS) de la SSS: 0800-222-72583 o argentina.gob.ar/sssalud.</p>
+
+            <button type="button" class="btn btn-secondary" id="obraSearchClose">Cerrar la búsqueda</button>
           </div>
         </div>
 

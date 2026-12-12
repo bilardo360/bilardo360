@@ -3,6 +3,7 @@
 Stack for the Fetch.ai / Nebius / Luxor challenges:
   * Fetch.ai uAgents + ASI:One Chat Protocol (this agent, Agentverse-ready).
   * Nebius Token Factory (OpenAI-compatible) as the primary LLM provider.
+  * OpenAI (external provider, selected with LLM_PROVIDER=openai).
   * ASI Cloud (also OpenAI-compatible) as an automatic fallback provider.
   * Offline deterministic demo mode when no API key is configured, so the
     agent can be tested without network access or credentials.
@@ -24,7 +25,7 @@ from uagents_core.contrib.protocols.chat import (
     chat_protocol_spec,
 )
 
-from domain import offline_response
+from domain import offline_response, select_provider
 
 load_dotenv()
 
@@ -56,36 +57,57 @@ GENERATION_CONFIG = {
 }
 
 
+PROVIDER_CONFIGS = {
+    "nebius": {
+        "key_env": "NEBIUS_API_KEY",
+        "base_url_env": "NEBIUS_BASE_URL",
+        "default_base_url": "https://api.tokenfactory.nebius.com/v1/",
+        "model_env": "NEBIUS_MODEL",
+        "default_model": "Qwen/Qwen3.5-397B-A17B",
+    },
+    "openai": {
+        "key_env": "OPENAI_API_KEY",
+        "base_url_env": "OPENAI_BASE_URL",
+        "default_base_url": "https://api.openai.com/v1",
+        "model_env": "OPENAI_MODEL",
+        # Efficient default for high-volume guidance chat; override per account.
+        "default_model": "gpt-6-luna",
+    },
+    "asi-cloud": {
+        "key_env": "ASICLOUD_API_KEY",
+        "base_url_env": "ASICLOUD_BASE_URL",
+        "default_base_url": "https://inference.asicloud.cudos.org/v1",
+        "model_env": "ASICLOUD_MODEL",
+        "default_model": "asi1-mini",
+    },
+}
+
+
 def build_llm_client():
     """Return (client, model, provider_name) or (None, None, 'offline').
 
-    Nebius Token Factory is the primary provider (OpenAI-compatible API);
-    ASI Cloud is the fallback. With neither key set, the agent runs in a
-    deterministic offline demo mode (see domain.offline_response).
+    LLM_PROVIDER selects the provider: "auto" (default) tries Nebius,
+    then OpenAI, then ASI Cloud; an explicit value such as "openai" is
+    honored only when that API key is configured. With no key set, the
+    agent runs in deterministic offline demo mode (domain.offline_response).
+    Keys are read from the environment only — never hardcode them.
     """
-    nebius_key = os.getenv("NEBIUS_API_KEY")
-    if nebius_key:
-        client = OpenAI(
-            api_key=nebius_key,
-            base_url=os.getenv(
-                "NEBIUS_BASE_URL", "https://api.tokenfactory.nebius.com/v1/"
-            ),
-        )
-        model = os.getenv("NEBIUS_MODEL", "Qwen/Qwen3.5-397B-A17B")
-        return client, model, "nebius"
+    available = {
+        name
+        for name, cfg in PROVIDER_CONFIGS.items()
+        if os.getenv(cfg["key_env"])
+    }
+    provider = select_provider(os.getenv("LLM_PROVIDER", "auto"), available)
+    if provider == "offline":
+        return None, None, "offline"
 
-    asi_key = os.getenv("ASICLOUD_API_KEY")
-    if asi_key:
-        client = OpenAI(
-            api_key=asi_key,
-            base_url=os.getenv(
-                "ASICLOUD_BASE_URL", "https://inference.asicloud.cudos.org/v1"
-            ),
-        )
-        model = os.getenv("ASICLOUD_MODEL", "asi1-mini")
-        return client, model, "asi-cloud"
-
-    return None, None, "offline"
+    cfg = PROVIDER_CONFIGS[provider]
+    client = OpenAI(
+        api_key=os.getenv(cfg["key_env"]),
+        base_url=os.getenv(cfg["base_url_env"], cfg["default_base_url"]),
+    )
+    model = os.getenv(cfg["model_env"], cfg["default_model"])
+    return client, model, provider
 
 
 llm_client, MODEL_NAME, PROVIDER_NAME = build_llm_client()
@@ -115,11 +137,18 @@ def generate_response(history, user_text: str) -> str:
             messages.append({"role": role, "content": text})
     messages.append({"role": "user", "content": user_text})
 
+    # OpenAI's current reasoning models prefer max_completion_tokens and
+    # do not take temperature/top_p the same way; keep their call minimal.
+    if PROVIDER_NAME == "openai":
+        generation_kwargs = {"max_completion_tokens": 700}
+    else:
+        generation_kwargs = GENERATION_CONFIG
+
     try:
         response = llm_client.chat.completions.create(
             model=MODEL_NAME,
             messages=messages,
-            **GENERATION_CONFIG,
+            **generation_kwargs,
         )
         content = (response.choices[0].message.content or "").strip()
         return content or offline_response(user_text)
@@ -137,8 +166,8 @@ async def startup(ctx: Context):
     ctx.logger.info("LLM provider: %s (model: %s)", PROVIDER_NAME, MODEL_NAME)
     if PROVIDER_NAME == "offline":
         ctx.logger.warning(
-            "No NEBIUS_API_KEY / ASICLOUD_API_KEY configured: running in "
-            "offline demo mode with deterministic guidance."
+            "No NEBIUS_API_KEY / OPENAI_API_KEY / ASICLOUD_API_KEY configured: "
+            "running in offline demo mode with deterministic guidance."
         )
 
 

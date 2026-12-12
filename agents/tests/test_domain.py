@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "fetch_agent"))
 
-from domain import checklist_for, classify_text, offline_response  # noqa: E402
+from domain import checklist_for, classify_text, offline_response, select_provider  # noqa: E402
 
 
 class ClassifyTextTests(unittest.TestCase):
@@ -72,6 +72,22 @@ class OfflineResponseTests(unittest.TestCase):
     def test_respuesta_pide_obra_social(self):
         text = offline_response("Hola")
         self.assertIn("obra social", text.lower())
+
+
+class SelectProviderTests(unittest.TestCase):
+    def test_auto_prioriza_nebius_sobre_openai(self):
+        self.assertEqual(select_provider("auto", {"openai", "nebius"}), "nebius")
+        self.assertEqual(select_provider("", {"openai", "asi-cloud"}), "openai")
+
+    def test_explicito_openai_manda_cuando_hay_key(self):
+        self.assertEqual(select_provider("openai", {"nebius", "openai"}), "openai")
+
+    def test_explicito_sin_key_cae_a_offline(self):
+        self.assertEqual(select_provider("openai", {"nebius"}), "offline")
+        self.assertEqual(select_provider("nebius", set()), "offline")
+
+    def test_alias_asi(self):
+        self.assertEqual(select_provider("asicloud", {"asi-cloud"}), "asi-cloud")
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ Este documento conecta el prototipo **Acompañar** con el stack pedido para los 
 | Pieza | Rol en este proyecto | Dónde vive el código |
 |---|---|---|
 | **Fetch.ai** (uAgents + Agentverse + ASI:One) | El “Consultor” como agente Fetch: protocolo de chat de ASI:One, mailbox/registro en Agentverse, descubrible desde ASI:One. | `agents/fetch_agent/agent.py` |
-| **Nebius** (Token Factory) | El LLM que razona y redacta dentro del agente, vía API compatible con OpenAI. Proveedor principal; ASI Cloud (`asi1-mini`) es fallback; sin claves corre un modo demo offline determinístico. | `build_llm_client()` en `agent.py`; lógica de dominio en `domain.py` |
+| **Nebius** (Token Factory) | El LLM que razona y redacta dentro del agente, vía API compatible con OpenAI. Proveedor principal en modo `auto`; **OpenAI** externo seleccionable con `LLM_PROVIDER=openai`; ASI Cloud (`asi1-mini`) es fallback; sin claves corre un modo demo offline determinístico. | `build_llm_client()` en `agent.py`; lógica de dominio en `domain.py` |
 | **Luxor Agent Cloud** | Cómputo de desarrollo/CI: runners de GitHub Actions donde corre la verificación en cada push/PR, revisión de código por IA y sandboxes efímeros. No hostea públicamente al agente: eso es Agentverse. | `.github/workflows/ci.yml` (`runs-on: luxor-ubuntu-medium-4c-8g`) |
 | **Frontend** (esta raíz) | Prototipo web para personas mayores/familiares: pasos, documentos, plan, nota y seguimiento local. | `index.html`, `styles.css`, `app.js` |
 
@@ -46,11 +46,17 @@ Los tests de CI no necesitan ninguna clave: mockean el comportamiento del domini
    - Local: copiá `agents/fetch_agent/.env.example` a `.env` en tu máquina y completá `NEBIUS_API_KEY`, `NEBIUS_BASE_URL=https://api.tokenfactory.nebius.com/v1/` y `NEBIUS_MODEL`.
    - Agentverse/GitHub: cargala en los secretos del agente o del repo (Settings → Secrets), según dónde lo despliegues.
 
+### OpenAI externo (opcional, alternativo)
+
+1. Creá tu API key en [platform.openai.com/api-keys](https://platform.openai.com/api-keys). **No la pegues en ningún chat ni en el repo.**
+2. Local: en el mismo `.env` completá `OPENAI_API_KEY=...`, `OPENAI_MODEL=gpt-6-luna` (default eficiente; cambialo por el modelo que tu cuenta pueda llamar) y `LLM_PROVIDER=openai`. En Agentverse, cargá esos tres valores como secretos del agente.
+3. Con `LLM_PROVIDER=auto` (default) Nebius sigue mandando para el desafío; el agente loguea el proveedor y modelo elegidos (`LLM provider: openai (model: ...)`) sin nunca mostrar la clave. Los tests de CI siguen offline y no necesitan esta clave.
+
 ## 4. Fetch.ai (publicar el agente)
 
 1. Creá tu cuenta en [Agentverse](https://agentverse.ai). Opcional pero recomendado: API key de [ASI Cloud](https://asicloud.cudos.org/) como fallback (`ASICLOUD_API_KEY`).
 2. Dos caminos:
-   - **Hosting directo:** creá el agente en Agentverse, pegá `agent.py` **y** `domain.py`, y cargá como secretos `NEBIUS_API_KEY`, `NEBIUS_BASE_URL`, `NEBIUS_MODEL` y `AGENT_SEED` (la semilla define la dirección `agent1q...`: es secreta).
+   - **Hosting directo:** creá el agente en Agentverse, pegá `agent.py` **y** `domain.py`, y cargá como secretos las claves del proveedor elegido (`NEBIUS_*`, o `OPENAI_API_KEY` + `OPENAI_MODEL` + `LLM_PROVIDER=openai`) y `AGENT_SEED` (la semilla define la dirección `agent1q...`: es secreta).
    - **Local con mailbox:** `cd agents/fetch_agent`, completá tu `.env` local, `pip install -r requirements.txt`, `python agent.py`, y registrá el agente con el link de inspector de la terminal.
 3. Probalo en [ASI:One](https://asi1.ai) buscando `acompanar_consultor` o la dirección del agente. Prompts de prueba:
    - “Necesito la receta de mi medicación crónica de PAMI”
