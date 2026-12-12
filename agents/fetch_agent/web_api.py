@@ -17,15 +17,12 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from agent import generate_turn
 from core.config import get_settings
-from core.dialog.policy import limited_turn
-from core.dialog.state import TramiteState, merge_turn
+from core.dialog.state import TramiteState
 from core.intent.taxonomy import Intencion
-from core.rag.service import retrieve
 from core.safety.emergency import EMERGENCY_MESSAGE, is_emergency
-from core.safety.guardrails import possible_injection, safe_post_response
 from core.safety.redact import redact
+from core.turn import run_turn
 from core.runtime import get_runtime
 from domain import classify_text
 from luxor_sandbox import LuxorUnavailable, create_packet_in_sandbox, is_packet_request
@@ -154,7 +151,11 @@ def chat(request: ChatRequest, http_request: Request):
             mode="ia",
         )
 
-    fragments = retrieve(message + " " + request.estado_tramite.resumen)
+    turn, next_state, provider, model, mode, fragments = run_turn(
+        message,
+        request.estado_tramite,
+        safe_history,
+    )
     sources = [
         {
             "id": item["id"],
@@ -165,42 +166,20 @@ def chat(request: ChatRequest, http_request: Request):
         }
         for item in fragments
     ]
-    context = "\n\n".join(
-        f"[{item['id']}] {item['text'][:800]}" for item in fragments
-    )
-    reply, provider, model, mode = generate_turn(safe_history, message, context)
-    if mode == "limitado":
-        turn = limited_turn(
-            message,
-            request.estado_tramite.intencion,
-            request.estado_tramite.obra_social,
-            request.estado_tramite.datos,
-        )
-        reply = turn.respuesta
-        if turn.pregunta_seguimiento:
-            reply += " " + turn.pregunta_seguimiento
-        return ChatResponse(
-            reply=reply,
-            provider=provider,
-            model=model,
-            action="chat",
-            mode=mode,
-            intencion=turn.intencion,
-            faltantes=turn.faltantes,
-            pregunta_seguimiento=turn.pregunta_seguimiento,
-            chips=turn.chips,
-            estado_tramite=merge_turn(request.estado_tramite, turn),
-            fuentes=sources,
-        )
-    reply, blocked = safe_post_response(reply)
-    if blocked:
-        mode = "limitado"
+    reply = turn.respuesta
+    if turn.pregunta_seguimiento:
+        reply += " " + turn.pregunta_seguimiento
     return ChatResponse(
         reply=reply,
         provider=provider,
         model=model,
         action="chat",
         mode=mode,
+        intencion=turn.intencion,
+        faltantes=turn.faltantes,
+        pregunta_seguimiento=turn.pregunta_seguimiento,
+        chips=turn.chips,
+        estado_tramite=next_state,
         fuentes=sources,
     )
 
