@@ -1,1 +1,7 @@
--r agents/fetch_agent/requirements.txt
+# Vercel parses only direct dependency lines in the root requirements.txt.
+uagents>=0.25.5
+openai
+python-dotenv>=1.2.4
+luxor-ai
+fastapi
+uvicorn[standard]
