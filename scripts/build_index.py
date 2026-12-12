@@ -14,6 +14,7 @@ from core.rag.bm25 import build_index
 
 SOURCE = ROOT / "fichas-coberturas-ar.md"
 OUTPUT = ROOT / "data" / "index.json"
+UNVERIFIED = ROOT / "docs" / "fichas-a-verificar.md"
 
 
 def slug(value: str) -> str:
@@ -50,6 +51,17 @@ def main() -> None:
     data = build_index(documents)
     OUTPUT.parent.mkdir(exist_ok=True)
     OUTPUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    pending = [document for document in documents if not document["verificado"]]
+    lines = [
+        "# Fichas pendientes de verificación",
+        "",
+        "Estas fichas se usan solo como orientación. Antes de dar pasos concretos,",
+        "Bilardo360 debe pedir confirmación en el canal oficial de la obra social.",
+        "",
+    ]
+    for document in pending:
+        lines.append(f"- `{document['id']}` — {document['title']} — sin verificar")
+    UNVERIFIED.write_text("\n".join(lines) + "\n", encoding="utf-8")
     size = OUTPUT.stat().st_size
     print(f"Built {len(documents)} fragments at {OUTPUT.relative_to(ROOT)} ({size} bytes)")
     if size > 5 * 1024 * 1024:
