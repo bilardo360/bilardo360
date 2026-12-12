@@ -121,6 +121,8 @@ agent_kwargs = {
     "name": "acompanar_consultor",
     "port": int(os.getenv("AGENT_PORT", "8000")),
     "mailbox": os.getenv("AGENT_MAILBOX", "true").lower() != "false",
+    "publish_agent_details": True,
+    "readme_path": os.path.join(os.path.dirname(__file__), "README.md"),
 }
 agent_seed = os.getenv("AGENT_SEED")
 if agent_seed:
