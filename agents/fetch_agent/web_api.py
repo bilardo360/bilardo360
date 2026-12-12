@@ -22,8 +22,17 @@ from core.dialog.state import TramiteState
 from core.intent.taxonomy import Intencion
 from core.safety.emergency import EMERGENCY_MESSAGE, is_emergency
 from core.safety.redact import redact
+from core.safety.scam import is_possible_scam, is_scam_reply, scam_follow_up, scam_reply
 from core.turn import run_turn
 from core.runtime import get_runtime
+from core.vision.document import (
+    TIPOS,
+    ImagenInvalida,
+    VisionUnavailable,
+    chat_message,
+    get_vision_runtime,
+    parse_image,
+)
 from domain import classify_text
 from luxor_sandbox import LuxorUnavailable, create_packet_in_sandbox, is_packet_request
 
@@ -72,6 +81,22 @@ class ChatResponse(BaseModel):
     fuentes: list[dict] = Field(default_factory=list)
 
 
+class DocumentoRequest(BaseModel):
+    """Una foto ya achicada en el navegador, como data URL. No se guarda."""
+
+    imagen: str = Field(min_length=32, max_length=4_200_000)
+
+
+class DocumentoResponse(BaseModel):
+    legible: bool
+    tipo: str
+    tipo_texto: str
+    que_dice: str | None = None
+    mensaje: str | None = None
+    provider: str
+    model: str | None = None
+
+
 class FeedbackRequest(BaseModel):
     """No free text: feedback stays anonymous and cannot carry health data."""
 
@@ -101,6 +126,7 @@ def public_config():
         "asr_mode": settings.asr_mode,
         "asr_browser_model": settings.asr_browser_model,
         "asr_browser_revision": settings.asr_browser_revision,
+        "vision": settings.vision_enabled,
     }
 
 
@@ -136,6 +162,26 @@ def chat(request: ChatRequest, http_request: Request):
             action="chat",
             mode="limitado",
             intencion=Intencion.EMERGENCIA_MEDICA,
+            estado_tramite=request.estado_tramite,
+        )
+
+    # Estafas: se mira el texto ORIGINAL, porque redact() borra la palabra
+    # "clave". Nada de esto se guarda ni se manda a un proveedor de IA.
+    last_assistant = next(
+        (turn.text for turn in reversed(request.history) if turn.role == "assistant"),
+        "",
+    )
+    follow_up = scam_follow_up(request.message) if is_scam_reply(last_assistant) else None
+    if follow_up or is_possible_scam(request.message):
+        reply, chips = follow_up or scam_reply(request.message)
+        return ChatResponse(
+            reply=reply,
+            provider="rules",
+            model=None,
+            action="chat",
+            mode="limitado",
+            intencion=Intencion.POSIBLE_ESTAFA,
+            chips=chips,
             estado_tramite=request.estado_tramite,
         )
 
@@ -200,6 +246,41 @@ def chat(request: ChatRequest, http_request: Request):
         chips=turn.chips,
         estado_tramite=next_state,
         fuentes=sources,
+    )
+
+
+@app.post("/api/documento", response_model=DocumentoResponse)
+def documento(request: DocumentoRequest, http_request: Request):
+    """Leer la foto de un papel. La persona confirma el texto antes del chat."""
+    check_rate_limit(http_request)
+    settings = get_settings()
+    if not settings.vision_enabled:
+        raise HTTPException(
+            status_code=503,
+            detail="Todavía no puedo leer fotos. Contame con tus palabras qué dice el papel.",
+        )
+    try:
+        mime, raw = parse_image(request.imagen, settings.vision_max_bytes)
+    except ImagenInvalida:
+        raise HTTPException(
+            status_code=422,
+            detail="No pude abrir esa imagen. Probá con otra foto del papel.",
+        )
+    try:
+        doc, provider, model = get_vision_runtime().read(mime, raw)
+    except VisionUnavailable:
+        raise HTTPException(
+            status_code=502,
+            detail="No pude leer la foto recién. Probá de nuevo o contame qué dice el papel.",
+        )
+    return DocumentoResponse(
+        legible=doc.legible,
+        tipo=doc.tipo,
+        tipo_texto=TIPOS[doc.tipo],
+        que_dice=doc.que_dice or None,
+        mensaje=chat_message(doc) if doc.legible else None,
+        provider=provider,
+        model=model,
     )
 
 

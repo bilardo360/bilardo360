@@ -24,3 +24,12 @@ document.querySelectorAll("[data-consulta]").forEach((boton) => {
     window.location.href = "agent.html";
   });
 });
+
+// Si el servidor puede leer fotos, se avisa en la portada.
+fetch("/api/config")
+  .then((r) => (r.ok ? r.json() : {}))
+  .then((config) => {
+    const nota = document.getElementById("portadaNota");
+    if (config.vision && nota) nota.textContent = "Podés escribirle, mandarle un audio o una foto del papel. Es gratis.";
+  })
+  .catch(() => { /* sin config: queda el texto de siempre */ });

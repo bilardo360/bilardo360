@@ -85,16 +85,16 @@ class OpenAICompatibleProvider:
         except Exception as error:
             return self._set("degraded", error_reason(error), now)
 
-    def complete(self, messages: list[dict[str, str]]) -> str:
+    def complete(self, messages: list[dict], max_tokens: int = 700) -> str:
         if not self.model:
             raise RuntimeError("missing_model")
         # OpenAI reasoning models use max_completion_tokens and may reject
         # sampling controls. Other OpenAI-compatible endpoints retain the
         # conservative sampling configuration.
         options = (
-            {"max_completion_tokens": 700}
+            {"max_completion_tokens": max_tokens}
             if self.name == "openai"
-            else {"temperature": 0.3, "max_tokens": 700}
+            else {"temperature": 0.3, "max_tokens": max_tokens}
         )
         result = self._client().chat.completions.create(
             model=self.model,

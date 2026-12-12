@@ -44,6 +44,11 @@ class Settings(BaseSettings):
     asr_mode: str = "off"
     asr_browser_model: str | None = None
     asr_browser_revision: str | None = None
+    # Leer fotos de papeles: apagado si VISION_CHAIN está vacío.
+    vision_chain: str = ""
+    nebius_vision_model: str | None = None
+    openai_vision_model: str | None = None
+    vision_max_bytes: int = 3_000_000
 
     @field_validator("asr_mode")
     @classmethod
@@ -65,9 +70,27 @@ class Settings(BaseSettings):
             items.append("rules")
         return ",".join(dict.fromkeys(items))
 
+    @field_validator("vision_chain")
+    @classmethod
+    def validate_vision_chain(cls, value: str) -> str:
+        items = [item.strip().lower() for item in value.split(",") if item.strip()]
+        unknown = set(items) - {"nebius", "openai"}
+        if unknown:
+            raise ValueError(f"Unsupported providers in VISION_CHAIN: {sorted(unknown)}")
+        return ",".join(dict.fromkeys(items))
+
     @property
     def chain(self) -> tuple[str, ...]:
         return tuple(self.llm_chain.split(","))
+
+    @property
+    def vision(self) -> tuple[str, ...]:
+        return tuple(item for item in self.vision_chain.split(",") if item)
+
+    @property
+    def vision_enabled(self) -> bool:
+        models = {"nebius": self.nebius_vision_model, "openai": self.openai_vision_model}
+        return any(models.get(name) for name in self.vision)
 
 
 @lru_cache(maxsize=1)

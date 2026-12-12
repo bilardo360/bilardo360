@@ -23,8 +23,8 @@
   --exito: #14532d;
   --exito-bg: #e7f5ec;
 
-  --f-ui: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, "Segoe UI", Roboto, sans-serif;
-  --f-marca: "Fraunces", Georgia, "Times New Roman", serif;
+  --f-ui: "Nunito", system-ui, "Segoe UI", Roboto, sans-serif;
+  --f-marca: "Nunito", system-ui, "Segoe UI", Roboto, sans-serif;
 
   --r-boton: 14px;
   --r-campo: 14px;
@@ -109,6 +109,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
 .boton--audio { background: var(--mate); color: var(--tinta); }
 .boton--audio:hover:not(:disabled) { background: var(--mate-hover); }
+.boton.boton--grabando { background: var(--error); color: #fff; border-color: var(--error); }
 .boton--audio[aria-pressed="true"] { background: var(--error); color: #fff; }
 
 .boton--secundario { background: var(--papel); color: var(--rio-profundo); border-color: var(--borde); }
@@ -341,6 +342,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
 .msg--urgente .msg__burbuja { background: var(--error-bg); color: var(--error); border-left: 6px solid var(--error); }
 .msg--urgente .boton { margin-top: 0.75rem; }
+/* Posible estafa: color de carpeta, no de urgencia médica. */
+.msg--estafa .msg__burbuja { background: #fff4d6; color: var(--tinta); border-left: 6px solid var(--carpeta-borde); }
 
 .msg--paquete .msg__burbuja { background: var(--papel); border: 2px solid var(--carpeta-borde); }
 .msg__etiqueta { display: block; font-weight: 700; margin-bottom: 0.3rem; color: var(--atencion); }
@@ -524,7 +527,7 @@ dialog.confirmar .acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin
   .letra-largo { display: none; }
   .letra-corto { display: inline; }
   .chat-pagina .logo img { display: none; }
-  .compositor__acciones .boton { flex: 1 1 6rem; }
+  .compositor__acciones .boton { flex: 1 1 6rem; white-space: nowrap; justify-content: center; }
   .compositor__acciones #subir { flex-basis: 100%; }
   .msg { max-width: 100%; }
   .msg--bilardo { grid-template-columns: 2.1rem minmax(0, 1fr); gap: 0.5rem; }
