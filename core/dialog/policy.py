@@ -126,9 +126,14 @@ def limited_turn(
     elif intent == Intencion.AUTORIZACION_ESTUDIO_PRACTICA:
         response = "Entendí que necesitás autorizar un estudio o una práctica."
     elif intent == Intencion.CONSULTA_GENERAL:
-        response = "Quiero entender bien qué te pasó antes de orientarte."
+        response = "Puedo orientarte con el trámite. Contame qué necesitás resolver primero."
+    elif intent == Intencion.FUERA_DE_ALCANCE:
+        response = (
+            "No puedo indicar tratamientos ni dar asesoramiento legal, pero sí "
+            "puedo ayudarte a pedir un turno, una autorización o un reclamo formal."
+        )
     else:
-        response = "Puedo darte una orientación general sobre este trámite."
+        response = "Vamos a ordenar este trámite y ver qué podés hacer ahora."
 
     question = None
     chips: list[str] = []
