@@ -38,6 +38,15 @@ class Settings(BaseSettings):
     rate_limit_per_minute: int = 20
     enable_uagents: bool = False
     enable_luxor: bool = False
+    asr_mode: str = "off"
+    asr_browser_model: str | None = None
+
+    @field_validator("asr_mode")
+    @classmethod
+    def validate_asr_mode(cls, value: str) -> str:
+        if value not in {"off", "browser", "server"}:
+            raise ValueError("ASR_MODE must be off, browser or server")
+        return value
 
     @field_validator("llm_chain")
     @classmethod

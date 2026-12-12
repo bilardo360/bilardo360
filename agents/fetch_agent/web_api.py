@@ -93,6 +93,16 @@ def healthz(
     return report
 
 
+@app.get("/api/config")
+def public_config():
+    """Only client-safe feature flags; secrets never leave the server."""
+    settings = get_settings()
+    return {
+        "asr_mode": settings.asr_mode,
+        "asr_browser_model": settings.asr_browser_model,
+    }
+
+
 def check_rate_limit(request: Request) -> None:
     """Small per-instance limiter; production-wide limiting is future work."""
     now = time.monotonic()

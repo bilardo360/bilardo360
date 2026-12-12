@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-labelledby="t d">
+  <title id="t">Bilardo pensando</title>
+  <desc id="d">Bilardo mira hacia arriba con una ceja levantada y la mano en el mentón. Una nube de pensamiento con tres puntos aparece arriba a la derecha.</desc>
+  <g transform="rotate(-30 66 104)"><rect x="61" y="68" width="10" height="38" rx="2" fill="#F2B84B"/><rect x="61" y="68" width="10" height="7" rx="2" fill="#E0735F"/><path d="M61 106 L66 118 L71 106Z" fill="#E2A97D"/></g>
+  <path d="M102 146 L102 176 Q120 190 138 176 L138 146Z" fill="#E2A97D"/>
+  <path d="M34 240 C34 198 62 178 96 172 L144 172 C178 178 206 198 206 240 Z" fill="#1F6F82"/>
+  <path d="M98 172 L120 214 L142 172 Q120 186 98 172Z" fill="#F2B84B"/>
+  <path d="M96 172 L120 218 L144 172 M120 218 L120 240" fill="none" stroke="#14525F" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="131" cy="228" r="3.5" fill="#F3F7F8"/>
+  <circle cx="64" cy="114" r="9" fill="#E2A97D"/><circle cx="176" cy="114" r="9" fill="#E2A97D"/>
+  <ellipse cx="120" cy="98" rx="56" ry="58" fill="#F0C29B"/>
+  <g fill="#BCC9D0" stroke="#BCC9D0" stroke-width="5"><circle cx="70" cy="76" r="12"/><circle cx="59" cy="90" r="11"/><circle cx="58" cy="103" r="9"/><circle cx="170" cy="76" r="12"/><circle cx="181" cy="90" r="11"/><circle cx="182" cy="103" r="9"/></g>
+  <g fill="#E9EEF0"><circle cx="70" cy="76" r="12"/><circle cx="59" cy="90" r="11"/><circle cx="58" cy="103" r="9"/><circle cx="170" cy="76" r="12"/><circle cx="181" cy="90" r="11"/><circle cx="182" cy="103" r="9"/></g>
+  <ellipse cx="106" cy="58" rx="12" ry="5" fill="#fff" opacity=".35" transform="rotate(-15 106 58)"/>
+  <g fill="none" stroke-linecap="round"><path d="M88 77 Q101 68 114 75 M126 82 Q139 80 152 84" stroke="#D6A27A" stroke-width="12"/><path d="M88 77 Q101 68 114 75 M126 82 Q139 80 152 84" stroke="#DCE3E7" stroke-width="8"/></g>
+  <circle cx="104" cy="93" r="6.5" fill="#12232B"/><circle cx="142" cy="93" r="6.5" fill="#12232B"/>
+  <circle cx="106.2" cy="90.8" r="2.1" fill="#fff"/><circle cx="144.2" cy="90.8" r="2.1" fill="#fff"/>
+  <ellipse cx="120" cy="112" rx="9" ry="7" fill="#E3A67B"/>
+  <circle cx="86" cy="118" r="9" fill="#E8806F" opacity=".4"/><circle cx="154" cy="118" r="9" fill="#E8806F" opacity=".4"/>
+  <path d="M108 133 Q118 128 132 134" fill="none" stroke="#12232B" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- mano en el mentón -->
+  <path d="M198 214 L162 178" stroke="#1F6F82" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="146" cy="161" r="13" fill="#F0C29B"/>
+  <path d="M137 155 Q146 149 155 155" fill="none" stroke="#E2A97D" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- nube de pensamiento -->
+  <circle cx="182" cy="60" r="4" fill="#fff" stroke="#1F6F82" stroke-width="3"/>
+  <circle cx="192" cy="50" r="6" fill="#fff" stroke="#1F6F82" stroke-width="3"/>
+  <circle cx="214" cy="32" r="16" fill="#fff" stroke="#1F6F82" stroke-width="3"/>
+  <circle cx="206" cy="32" r="2.6" fill="#1F6F82"/><circle cx="214" cy="32" r="2.6" fill="#1F6F82"/><circle cx="222" cy="32" r="2.6" fill="#1F6F82"/>
+</svg>

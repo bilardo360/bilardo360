@@ -4,10 +4,16 @@ const messages = document.getElementById("messages");
 const form = document.getElementById("chatForm");
 const input = document.getElementById("messageInput");
 const sendButton = document.getElementById("sendButton");
-const packetButton = document.getElementById("packetButton");
 const status = document.getElementById("connectionStatus");
 const voiceButton = document.getElementById("voiceButton");
 const voiceStatus = document.getElementById("voiceStatus");
+const recordButton = document.getElementById("recordButton");
+const uploadButton = document.getElementById("uploadButton");
+const audioInput = document.getElementById("audioInput");
+const transcriptCard = document.getElementById("transcriptCard");
+const transcriptText = document.getElementById("transcriptText");
+const confirmTranscript = document.getElementById("confirmTranscript");
+const discardTranscript = document.getElementById("discardTranscript");
 const modeNotice = document.getElementById("modeNotice");
 const retryButton = document.getElementById("retryButton");
 const limitedContinue = document.getElementById("limitedContinue");
@@ -16,6 +22,10 @@ const history = [];
 const STATE_KEY = "bilardo360_tramite_v1";
 let tramiteState = loadState();
 let lastMessage = "";
+let asrConfig = { asr_mode: "off", asr_browser_model: null };
+let mediaRecorder = null;
+let recordingChunks = [];
+let asrWorker = null;
 
 function loadState() {
   try {
@@ -33,7 +43,7 @@ function saveState(state) {
 function setBilardoState(state, label) {
   const allowed = new Set(["saludando", "pensando", "escuchando", "cuidadoso", "contento"]);
   const selected = allowed.has(state) ? state : "saludando";
-  bilardoAvatar.src = "public/assets/bilardo/avatar-" + selected + ".svg";
+  bilardoAvatar.src = "assets/bilardo/avatar-" + selected + ".svg";
   bilardoAvatar.alt = "Bilardo " + selected;
   if (label) status.textContent = label;
 }
@@ -90,7 +100,7 @@ async function send(text) {
   addMessage("user", message);
   history.push({ role: "user", text: message });
   input.value = "";
-  sendButton.disabled = packetButton.disabled = true;
+  sendButton.disabled = true;
   setBilardoState("pensando", "Bilardo está pensando…");
   try {
     const response = await fetch("/api/chat", {
@@ -124,16 +134,12 @@ async function send(text) {
     addMessage("assistant", "No pude conectarme en este momento. Podés intentar de nuevo o seguir el paso a paso general. No se envió ningún trámite.");
     setBilardoState("cuidadoso", "Conexión a revisar");
   } finally {
-    sendButton.disabled = packetButton.disabled = false;
+    sendButton.disabled = false;
     input.focus();
   }
 }
 
 form.addEventListener("submit", (event) => { event.preventDefault(); send(); });
-packetButton.addEventListener("click", () => {
-  const lastUser = [...history].reverse().find((turn) => turn.role === "user");
-  send("Preparar paquete para: " + (lastUser?.text || "mi trámite de obra social"));
-});
 document.querySelectorAll("[data-message]").forEach((button) => {
   button.addEventListener("click", () => send(button.dataset.message));
 });
@@ -185,6 +191,129 @@ if (!SpeechRecognition) {
     recognition.start();
   });
 }
+
+async function loadAsrConfig() {
+  try {
+    const response = await fetch("/api/config");
+    if (!response.ok) throw new Error("config");
+    asrConfig = await response.json();
+  } catch {
+    asrConfig = { asr_mode: "off", asr_browser_model: null };
+  }
+  const enabled = asrConfig.asr_mode === "browser" && Boolean(asrConfig.asr_browser_model);
+  recordButton.hidden = !enabled;
+  uploadButton.hidden = !enabled;
+  if (!enabled) {
+    voiceStatus.textContent = "Podés usar el dictado o escribir. La transcripción de archivos todavía no está habilitada.";
+  }
+}
+
+function worker() {
+  if (!asrWorker) {
+    asrWorker = new Worker(new URL("./asr.worker.js", import.meta.url), { type: "module" });
+    asrWorker.onmessage = ({ data }) => {
+      if (data.type === "progress") {
+        voiceStatus.textContent = "Bilardo está escuchando tu audio…";
+      } else if (data.type === "result") {
+        if (!data.text) {
+          setBilardoState("cuidadoso", "No pude entender el audio");
+          voiceStatus.textContent = "No pude entender bien el audio. Probá de nuevo o escribí.";
+          return;
+        }
+        transcriptText.value = data.text;
+        transcriptCard.hidden = false;
+        setBilardoState("escuchando", "Revisemos lo que entendí");
+        transcriptText.focus();
+      } else if (data.type === "error") {
+        setBilardoState("cuidadoso", "No pude transcribir el audio");
+        voiceStatus.textContent = "No pude entender el audio. Podés escribir tu consulta.";
+      }
+    };
+  }
+  return asrWorker;
+}
+
+async function decodeAudio(blob) {
+  if (blob.size > 25 * 1024 * 1024) {
+    throw new Error("Este audio es muy largo. Mandá uno de menos de 5 minutos.");
+  }
+  const inputContext = new AudioContext();
+  const buffer = await inputContext.decodeAudioData(await blob.arrayBuffer());
+  if (buffer.duration > 300) {
+    throw new Error("Este audio es muy largo. Mandá uno de menos de 5 minutos.");
+  }
+  const offline = new OfflineAudioContext(1, Math.ceil(buffer.duration * 16000), 16000);
+  const source = offline.createBufferSource();
+  source.buffer = buffer;
+  source.connect(offline.destination);
+  source.start();
+  const rendered = await offline.startRendering();
+  await inputContext.close();
+  return rendered.getChannelData(0);
+}
+
+async function transcribe(blob) {
+  try {
+    if (!asrConfig.asr_browser_model) throw new Error("La transcripción no está habilitada.");
+    setBilardoState("escuchando", "Bilardo está escuchando tu audio…");
+    voiceStatus.textContent = "Bilardo está escuchando tu audio…";
+    const samples = await decodeAudio(blob);
+    worker().postMessage({
+      type: "transcribe",
+      model: asrConfig.asr_browser_model,
+      webgpu: Boolean(navigator.gpu),
+      audio: samples,
+    }, [samples.buffer]);
+  } catch (error) {
+    setBilardoState("cuidadoso", "No pude usar ese audio");
+    voiceStatus.textContent = error.message || "No pude entender el audio. Probá escribir.";
+  }
+}
+
+uploadButton.addEventListener("click", () => audioInput.click());
+audioInput.addEventListener("change", () => {
+  const [file] = audioInput.files;
+  if (file) transcribe(file);
+  audioInput.value = "";
+});
+
+recordButton.addEventListener("click", async () => {
+  if (mediaRecorder?.state === "recording") {
+    mediaRecorder.stop();
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recordingChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = (event) => recordingChunks.push(event.data);
+    mediaRecorder.onstop = () => {
+      stream.getTracks().forEach((track) => track.stop());
+      recordButton.textContent = "🎙️ Grabar audio";
+      transcribe(new Blob(recordingChunks, { type: mediaRecorder.mimeType }));
+    };
+    mediaRecorder.start();
+    recordButton.textContent = "■ Terminar de grabar";
+    setBilardoState("escuchando", "Te estoy escuchando");
+    voiceStatus.textContent = "Te estoy escuchando. Hablá tranquilo.";
+  } catch {
+    setBilardoState("cuidadoso", "No puedo usar el micrófono");
+    voiceStatus.textContent = "No puedo usar el micrófono. Podés activarlo en el navegador o escribir.";
+  }
+});
+
+confirmTranscript.addEventListener("click", () => {
+  const text = transcriptText.value.trim();
+  transcriptCard.hidden = true;
+  if (text) send(text);
+});
+discardTranscript.addEventListener("click", () => {
+  transcriptCard.hidden = true;
+  transcriptText.value = "";
+  recordButton.focus();
+});
+
+loadAsrConfig();
 
 const feedbackArea = document.getElementById("feedbackArea");
 const feedbackResult = document.getElementById("feedbackResult");

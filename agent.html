@@ -6,13 +6,13 @@
   <title>Bilardo360 — Tu compañero para los trámites de salud</title>
   <meta name="description" content="Consultor agéntico para orientar trámites de obras sociales, paso a paso.">
   <link rel="stylesheet" href="agent.css">
-  <script src="agent-ui.js" defer></script>
+  <script type="module" src="agent-ui.js"></script>
 </head>
 <body>
   <main class="shell">
     <header class="header">
       <a class="brand" href="./" aria-label="Ir al inicio de Bilardo360">
-        <img class="brand-avatar" src="public/assets/bilardo/avatar-saludando.svg" alt="">
+        <img class="brand-avatar" src="assets/bilardo/avatar-saludando.svg" alt="">
         <span><strong>Bilardo360</strong><small>Tu compañero para los trámites de salud</small></span>
       </a>
       <span class="safe-badge">No te pedimos contraseñas</span>
@@ -27,11 +27,11 @@
     <div class="grid">
       <section class="chat-card" aria-label="Chat con el consultor">
         <div class="chat-head">
-          <img class="avatar-image" id="bilardoAvatar" src="public/assets/bilardo/avatar-saludando.svg" alt="Bilardo saludando">
+          <img class="avatar-image" id="bilardoAvatar" src="assets/bilardo/avatar-saludando.svg" alt="Bilardo saludando">
           <div><strong>Bilardo</strong><span id="connectionStatus">Tu guía para los trámites</span></div>
         </div>
         <section class="mode-notice" id="modeNotice" hidden aria-live="polite">
-          <img src="public/assets/bilardo/avatar-cuidadoso.svg" alt="Bilardo cuidadoso">
+          <img src="assets/bilardo/avatar-cuidadoso.svg" alt="Bilardo cuidadoso">
           <div>
             <strong>Bilardo está con pocas fuerzas hoy.</strong>
             <p>Puedo darte información general, pero no analizar tu caso a fondo.</p>
@@ -61,11 +61,23 @@
           <textarea id="messageInput" rows="2" maxlength="4000" placeholder="Ej.: Necesito la receta para mi medicación crónica de PAMI"></textarea>
           <div class="composer-actions">
             <button class="secondary" type="button" id="voiceButton">🎙️ Hablar</button>
-            <button class="secondary" type="button" id="packetButton">Preparar paquete</button>
+            <button class="secondary" type="button" id="recordButton">🎙️ Grabar audio</button>
+            <button class="secondary" type="button" id="uploadButton">📎 Subir audio</button>
             <button class="primary" type="submit" id="sendButton">Enviar</button>
           </div>
         </form>
+        <input id="audioInput" type="file" accept="audio/*,.ogg,.opus,.m4a,.mp3,.wav,.webm,.aac" hidden>
         <p class="voice-status" id="voiceStatus" aria-live="polite"></p>
+        <section class="transcript-card" id="transcriptCard" hidden aria-labelledby="transcriptTitle">
+          <h2 id="transcriptTitle">Esto es lo que entendí</h2>
+          <p>Revisalo y corregilo si hace falta. El audio no se guarda.</p>
+          <label for="transcriptText">Transcripción</label>
+          <textarea id="transcriptText" rows="6"></textarea>
+          <div class="transcript-actions">
+            <button type="button" class="primary" id="confirmTranscript">Está bien, mandar</button>
+            <button type="button" class="secondary" id="discardTranscript">No, grabar de nuevo</button>
+          </div>
+        </section>
         <p class="privacy">No escribas DNI, número de afiliado, contraseñas, datos bancarios ni recetas reales.</p>
       </section>
 

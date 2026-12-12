@@ -55,7 +55,7 @@ class LLMRuntime:
             "modules": {
                 "uagents": "on" if self.settings.enable_uagents else "off",
                 "luxor": "on" if self.settings.enable_luxor else "off",
-                "asr_server": "off",
+                "asr_server": "on" if self.settings.asr_mode == "server" else "off",
             },
         }
 
