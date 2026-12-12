@@ -13,6 +13,7 @@ secrets only. Never commit a real .env file.
 """
 
 import os
+import logging
 from datetime import datetime, timezone
 
 from dotenv import load_dotenv
@@ -33,6 +34,7 @@ from luxor_sandbox import (
 )
 
 load_dotenv()
+logger = logging.getLogger("acompanar.llm")
 
 SYSTEM_PROMPT = """Sos el Consultor de Acompanar, un agente que ayuda a personas mayores
 (y a familiares que acompanan) con tramites de obras sociales en Argentina.
@@ -160,7 +162,10 @@ def generate_response(history, user_text: str) -> str:
         content = (response.choices[0].message.content or "").strip()
         return content or offline_response(user_text)
     except Exception as exc:  # provider/network error: degrade, do not crash
-        agent.logger.warning("LLM provider error (%s): %s", PROVIDER_NAME, exc)
+        # This function is also called by the Vercel web API, outside a uAgent
+        # message context; use standard logging so an upstream failure never
+        # turns into a 500 for the visitor.
+        logger.warning("LLM provider error (%s): %s", PROVIDER_NAME, exc)
         return offline_response(user_text)
 
 
