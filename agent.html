@@ -9,6 +9,7 @@
   <script type="module" src="agent-ui.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#chatMain">Saltar al chat</a>
   <main class="shell">
     <header class="header">
       <a class="brand" href="./" aria-label="Ir al inicio de Bilardo360">
@@ -16,7 +17,20 @@
         <span><strong>Bilardo360</strong><small>Tu compañero para los trámites de salud</small></span>
       </a>
       <span class="safe-badge">No te pedimos contraseñas</span>
+      <div class="header-actions">
+        <button type="button" class="secondary header-button" id="fontButton">A+ Letra más grande</button>
+        <button type="button" class="secondary header-button" id="clearDataButton">Borrar mis datos</button>
+      </div>
     </header>
+    <section class="consent-card" id="consentNotice" aria-labelledby="consentTitle">
+      <img src="assets/bilardo/bilardo-saludando.svg" alt="Bilardo saludando">
+      <div>
+        <h2 id="consentTitle">Antes de empezar</h2>
+        <p>Bilardo360 no es PAMI, IOMA ni ninguna obra social. Te ayuda a entender y preparar trámites.</p>
+        <p>No guarda la conversación en el servidor. Si hay IA disponible, tu texto se procesa con ese proveedor. No escribas claves, DNI ni datos bancarios.</p>
+        <button type="button" class="primary" id="acceptConsent">Entiendo y quiero seguir</button>
+      </div>
+    </section>
 
     <section class="hero">
       <p class="eyebrow">TU GUÍA DE CONFIANZA</p>
@@ -25,7 +39,7 @@
     </section>
 
     <div class="grid">
-      <section class="chat-card" aria-label="Chat con el consultor">
+      <section class="chat-card" id="chatMain" aria-label="Chat con el consultor">
         <div class="chat-head">
           <img class="avatar-image" id="bilardoAvatar" src="assets/bilardo/avatar-saludando.svg" alt="Bilardo saludando">
           <div><strong>Bilardo</strong><span id="connectionStatus">Tu guía para los trámites</span></div>
@@ -116,7 +130,7 @@
         <p id="feedbackResult" aria-live="polite"></p>
       </div>
     </section>
-    <footer>Orientación general. No reemplaza a tu obra social, médico ni asesoramiento legal.</footer>
+    <footer>Bilardo360 no es PAMI, IOMA ni ninguna obra social. Es una ayuda para entender y preparar tus trámites. No reemplaza a tu obra social, médico ni asesoramiento legal.</footer>
   </main>
 </body>
 </html>

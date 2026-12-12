@@ -18,14 +18,39 @@ const modeNotice = document.getElementById("modeNotice");
 const retryButton = document.getElementById("retryButton");
 const limitedContinue = document.getElementById("limitedContinue");
 const bilardoAvatar = document.getElementById("bilardoAvatar");
+const consentNotice = document.getElementById("consentNotice");
+const acceptConsent = document.getElementById("acceptConsent");
+const clearDataButton = document.getElementById("clearDataButton");
+const fontButton = document.getElementById("fontButton");
 const history = [];
 const STATE_KEY = "bilardo360_tramite_v1";
+const CONSENT_KEY = "bilardo360_consent_v1";
+const FONT_KEY = "bilardo360_font_scale";
 let tramiteState = loadState();
 let lastMessage = "";
 let asrConfig = { asr_mode: "off", asr_browser_model: null };
 let mediaRecorder = null;
 let recordingChunks = [];
 let asrWorker = null;
+
+function hasConsent() {
+  return localStorage.getItem(CONSENT_KEY) === "accepted";
+}
+
+function updateConsentState() {
+  consentNotice.hidden = hasConsent();
+  input.disabled = !hasConsent();
+  sendButton.disabled = !hasConsent();
+  voiceButton.disabled = !hasConsent();
+  recordButton.disabled = !hasConsent();
+  uploadButton.disabled = !hasConsent();
+}
+
+function applyFontScale() {
+  const level = Number(localStorage.getItem(FONT_KEY) || "0");
+  document.documentElement.dataset.fontScale = String(level);
+  fontButton.textContent = level === 0 ? "A+ Letra más grande" : "A Letra normal";
+}
 
 function loadState() {
   try {
@@ -61,6 +86,20 @@ function addMessage(role, text, packetMeta, sources) {
   const p = document.createElement("p");
   p.textContent = text;
   article.appendChild(p);
+  if (role === "assistant" && "speechSynthesis" in window) {
+    const readButton = document.createElement("button");
+    readButton.type = "button";
+    readButton.className = "secondary read-button";
+    readButton.textContent = "🔊 Leer en voz alta";
+    readButton.addEventListener("click", () => {
+      window.speechSynthesis.cancel();
+      const speech = new SpeechSynthesisUtterance(text);
+      speech.lang = "es-AR";
+      speech.rate = 0.9;
+      window.speechSynthesis.speak(speech);
+    });
+    article.appendChild(readButton);
+  }
   if (sources?.length) {
     const sourceNote = document.createElement("p");
     sourceNote.className = "source-note";
@@ -94,6 +133,11 @@ function renderChips(chips) {
 }
 
 async function send(text) {
+  if (!hasConsent()) {
+    consentNotice.hidden = false;
+    consentNotice.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
   const message = (text || input.value).trim();
   if (!message) return;
   lastMessage = message;
@@ -314,6 +358,33 @@ discardTranscript.addEventListener("click", () => {
 });
 
 loadAsrConfig();
+
+acceptConsent.addEventListener("click", () => {
+  localStorage.setItem(CONSENT_KEY, "accepted");
+  updateConsentState();
+  input.focus();
+});
+clearDataButton.addEventListener("click", () => {
+  const confirmed = window.confirm("¿Querés borrar los datos guardados en este navegador?");
+  if (!confirmed) return;
+  localStorage.removeItem(STATE_KEY);
+  localStorage.removeItem(CONSENT_KEY);
+  localStorage.removeItem(FONT_KEY);
+  history.splice(0, history.length);
+  tramiteState = {};
+  messages.querySelectorAll(".message:not(:first-child)").forEach((message) => message.remove());
+  applyFontScale();
+  updateConsentState();
+  setBilardoState("saludando", "Tu guía para los trámites");
+  consentNotice.hidden = false;
+});
+fontButton.addEventListener("click", () => {
+  const next = (Number(localStorage.getItem(FONT_KEY) || "0") + 1) % 3;
+  localStorage.setItem(FONT_KEY, String(next));
+  applyFontScale();
+});
+applyFontScale();
+updateConsentState();
 
 const feedbackArea = document.getElementById("feedbackArea");
 const feedbackResult = document.getElementById("feedbackResult");
