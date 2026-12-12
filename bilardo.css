@@ -1,0 +1,572 @@
+/* Bilardo360: hoja de estilos única para inicio y chat.
+   Tokens de marca: docs/bilardo/marca.md. Todo el texto en rem para respetar
+   el zoom y el botón "Agrandar letra" (html[data-font-scale]). */
+
+:root {
+  --niebla: #f3f7f8;
+  --papel: #ffffff;
+  --tinta: #12232b;
+  --pizarra: #3a4d56;
+  --rio: #0a5263;
+  --rio-profundo: #073b48;
+  --rio-suave: #dceef2;
+  --mate: #f2b84b;
+  --mate-hover: #e7a92f;
+  --carpeta: #f1d58e;
+  --carpeta-borde: #b98b2c;
+  --borde: #5c7580;
+  --linea: #c9d6db;
+  --atencion: #7a3300;
+  --atencion-bg: #fff0dc;
+  --error: #8f1d1d;
+  --error-bg: #fdecec;
+  --exito: #14532d;
+  --exito-bg: #e7f5ec;
+
+  --f-ui: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, "Segoe UI", Roboto, sans-serif;
+  --f-marca: "Fraunces", Georgia, "Times New Roman", serif;
+
+  --r-boton: 14px;
+  --r-campo: 14px;
+  --r-burbuja: 24px;
+  --sombra-papel: 0 1px 0 rgba(18, 35, 43, 0.08), 0 6px 18px -10px rgba(18, 35, 43, 0.35);
+  --foco: 4px solid var(--tinta);
+}
+
+html { font-size: 125%; } /* 20 px de base */
+html[data-font-scale="1"] { font-size: 150%; } /* 24 px */
+html[data-font-scale="2"] { font-size: 175%; } /* 28 px */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--niebla);
+  color: var(--tinta);
+  font-family: var(--f-ui);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img, svg { display: block; max-width: 100%; }
+p { margin: 0; }
+h1, h2, h3 { margin: 0; line-height: 1.2; font-weight: 700; }
+a { color: var(--rio); text-underline-offset: 0.18em; text-decoration-thickness: 2px; }
+a:hover { color: var(--rio-profundo); }
+button, input, textarea, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+:focus-visible { outline: var(--foco); outline-offset: 3px; border-radius: 6px; }
+
+.visualmente-oculto {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+.saltar {
+  position: absolute;
+  left: 1rem; top: -10rem;
+  z-index: 50;
+  padding: 0.6rem 1rem;
+  background: var(--papel);
+  color: var(--rio-profundo);
+  border: 3px solid var(--tinta);
+  border-radius: 10px;
+  font-weight: 700;
+}
+.saltar:focus { top: 0.75rem; }
+
+.icono { width: 1.2em; height: 1.2em; flex: none; stroke: currentColor; fill: none; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Botones ---------- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 2.8rem; /* 56 px con letra normal */
+  padding: 0.55rem 1.2rem;
+  border-radius: var(--r-boton);
+  border: 2px solid transparent;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+.boton:disabled { cursor: not-allowed; opacity: 0.55; }
+
+.boton--principal { background: var(--rio); color: #fff; }
+.boton--principal:hover:not(:disabled) { background: var(--rio-profundo); color: #fff; }
+.boton--principal:active:not(:disabled) { box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.25); }
+
+.boton--audio { background: var(--mate); color: var(--tinta); }
+.boton--audio:hover:not(:disabled) { background: var(--mate-hover); }
+.boton--audio[aria-pressed="true"] { background: var(--error); color: #fff; }
+
+.boton--secundario { background: var(--papel); color: var(--rio-profundo); border-color: var(--borde); }
+.boton--secundario:hover:not(:disabled) { border-color: var(--rio); background: var(--rio-suave); }
+
+.boton--texto {
+  min-height: 2.4rem;
+  padding: 0.35rem 0.5rem;
+  background: none;
+  color: var(--rio-profundo);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 2px;
+}
+.boton--texto:hover { color: var(--tinta); }
+
+.boton--grande { min-height: 3.2rem; padding-inline: 1.5rem; font-size: 1.1rem; }
+
+/* ---------- Encabezado compartido ---------- */
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1rem;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--rio);
+  text-decoration: none;
+}
+.logo img { width: 2.6rem; height: 2.6rem; }
+.logo__nombre {
+  font-family: var(--f-marca);
+  font-weight: 600;
+  font-size: 1.6rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variation-settings: "opsz" 72;
+}
+.logo__360 {
+  display: inline-block;
+  margin-left: 0.2rem;
+  padding: 0.12em 0.4em 0.08em;
+  border-radius: 999px;
+  background: var(--mate);
+  color: var(--tinta);
+  font-family: var(--f-ui);
+  font-weight: 800;
+  font-size: 0.62em;
+  vertical-align: 0.28em;
+  letter-spacing: 0.01em;
+}
+.logo:hover { color: var(--rio-profundo); }
+.logo__nombre { white-space: nowrap; }
+.letra-corto { display: none; }
+
+.pie {
+  margin-top: 3rem;
+  padding-block: 1.5rem 2rem;
+  border-top: 2px solid var(--linea);
+  color: var(--pizarra);
+  font-size: 0.9rem;
+}
+.pie p + p { margin-top: 0.4rem; }
+
+/* =========================================================
+   INICIO
+   ========================================================= */
+.inicio { max-width: 46rem; margin: 0 auto; padding-inline: 1.25rem; }
+
+.portada {
+  display: grid;
+  grid-template-columns: minmax(9rem, 13rem) 1fr;
+  gap: 1.75rem;
+  align-items: center;
+  padding-block: 2rem 2.5rem;
+}
+.portada__bilardo { width: 100%; height: auto; }
+.portada__titulo {
+  font-family: var(--f-marca);
+  font-weight: 600;
+  font-size: clamp(2rem, 1.2rem + 3vw, 2.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.005em;
+  word-spacing: 0.04em;
+  font-variation-settings: "opsz" 120;
+  color: var(--tinta);
+}
+.portada__texto { margin-top: 0.9rem; font-size: 1.1rem; color: var(--pizarra); max-width: 30rem; }
+.portada__accion { margin-top: 1.5rem; }
+.portada__nota { margin-top: 0.75rem; color: var(--pizarra); font-size: 0.9rem; }
+
+.seccion { padding-block: 2rem; border-top: 2px solid var(--linea); }
+.seccion__titulo { font-size: 1.2rem; margin-bottom: 1rem; }
+.seccion__bajada { color: var(--pizarra); margin: -0.5rem 0 1.1rem; }
+
+/* Frases reales: parecen lo que la persona le diría a Bilardo. */
+.frases { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.frase {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.2rem;
+  padding: 0.75rem 1rem;
+  background: var(--papel);
+  border: 2px solid var(--borde);
+  border-radius: var(--r-burbuja) var(--r-burbuja) 6px var(--r-burbuja);
+  color: var(--tinta);
+  font-size: 1rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.frase::before {
+  content: "“";
+  font-family: var(--f-marca);
+  font-size: 2rem;
+  line-height: 0.6;
+  color: var(--rio);
+  transform: translateY(0.18em);
+}
+.frase:hover { border-color: var(--rio); background: var(--rio-suave); }
+
+.pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; counter-reset: paso; }
+.paso { display: grid; grid-template-columns: 2.4rem 1fr; gap: 0.9rem; align-items: start; counter-increment: paso; }
+.paso::before {
+  content: counter(paso);
+  display: grid;
+  place-items: center;
+  width: 2.4rem; height: 2.4rem;
+  border-radius: 50%;
+  background: var(--rio);
+  color: #fff;
+  font-weight: 800;
+}
+.paso strong { display: block; }
+.paso p { color: var(--pizarra); }
+
+.datos {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1.1rem 1.25rem;
+  background: var(--rio-suave);
+  border-radius: 16px;
+}
+.datos .icono { width: 1.6rem; height: 1.6rem; color: var(--rio); margin-top: 0.15rem; }
+.datos h2 { font-size: 1.1rem; margin-bottom: 0.3rem; }
+
+@media (max-width: 38rem) {
+  .portada { grid-template-columns: 1fr; gap: 1rem; padding-top: 1rem; }
+  .portada__bilardo { width: 9rem; }
+  .portada__accion { width: 100%; }
+}
+
+/* =========================================================
+   CHAT
+   ========================================================= */
+.chat-pagina { max-width: 70rem; margin: 0 auto; padding-inline: 1.25rem; container: chat / inline-size; }
+
+.chat-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: 2rem;
+  align-items: start;
+}
+
+.conversacion { min-width: 0; display: flex; flex-direction: column; min-height: calc(100vh - 5.5rem); }
+
+.estado-bilardo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 0 1rem;
+  border-bottom: 2px solid var(--linea);
+}
+.estado-bilardo img { width: 3rem; height: 3rem; }
+.estado-bilardo strong { display: block; font-size: 1.05rem; }
+.estado-bilardo span { color: var(--pizarra); font-size: 0.9rem; }
+
+/* Aviso de modo limitado */
+.aviso {
+  display: flex;
+  gap: 0.9rem;
+  margin-top: 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: 16px;
+  border-left: 6px solid currentColor;
+}
+.aviso img { width: 3rem; height: 3rem; flex: none; }
+.aviso strong { display: block; font-size: 1.05rem; }
+.aviso p { margin-top: 0.25rem; }
+.aviso__acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
+.aviso--limitado { background: var(--atencion-bg); color: var(--atencion); }
+.aviso--limitado p, .aviso--limitado strong { color: var(--atencion); }
+
+/* Mensajes */
+.mensajes { list-style: none; margin: 0; padding: 1.25rem 0 1rem; display: flex; flex-direction: column; gap: 1.25rem; flex: 1; }
+
+.msg { display: grid; gap: 0.6rem; max-width: 40rem; }
+.msg--bilardo { grid-template-columns: 2.5rem minmax(0, 1fr); align-items: start; }
+.msg--bilardo > img { width: 2.5rem; height: 2.5rem; margin-top: 0.2rem; }
+.msg__cuerpo { min-width: 0; }
+.msg__burbuja {
+  padding: 0.85rem 1.1rem;
+  border-radius: 6px var(--r-burbuja) var(--r-burbuja) var(--r-burbuja);
+  background: var(--rio-suave);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.msg--persona { justify-self: end; margin-left: auto; max-width: 34rem; }
+.msg--persona .msg__burbuja {
+  background: var(--papel);
+  border: 2px solid var(--borde);
+  border-radius: var(--r-burbuja) 6px var(--r-burbuja) var(--r-burbuja);
+}
+.msg__origen { display: flex; align-items: center; gap: 0.35rem; justify-content: flex-end; color: var(--pizarra); font-size: 0.85rem; margin-top: 0.3rem; }
+
+.msg__herramientas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin-top: 0.35rem; }
+.fuente { display: flex; gap: 0.4rem; align-items: flex-start; color: var(--pizarra); font-size: 0.9rem; }
+.fuente .icono { margin-top: 0.15rem; }
+.fuente--sin-verificar { color: var(--atencion); }
+
+.msg--pensando .msg__burbuja { background: transparent; border: 2px dashed var(--linea); color: var(--pizarra); }
+
+.msg--urgente .msg__burbuja { background: var(--error-bg); color: var(--error); border-left: 6px solid var(--error); }
+.msg--urgente .boton { margin-top: 0.75rem; }
+
+.msg--paquete .msg__burbuja { background: var(--papel); border: 2px solid var(--carpeta-borde); }
+.msg__etiqueta { display: block; font-weight: 700; margin-bottom: 0.3rem; color: var(--atencion); }
+
+/* Respuestas rápidas: van pegadas a la pregunta de Bilardo */
+.respuestas { margin-top: 0.75rem; }
+.respuestas__titulo { font-size: 0.9rem; color: var(--pizarra); margin-bottom: 0.45rem; }
+.respuestas__lista { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.respuestas__lista .boton { min-height: 2.6rem; }
+
+/* Compositor */
+.compositor {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: 1rem 0 1.25rem;
+  background: linear-gradient(to bottom, rgba(243, 247, 248, 0) 0, var(--niebla) 1rem);
+}
+.compositor__caja {
+  padding: 0.9rem;
+  background: var(--papel);
+  border: 2px solid var(--borde);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px -18px rgba(18, 35, 43, 0.55);
+}
+.compositor__caja:focus-within { border-color: var(--rio); }
+.compositor label { display: block; font-weight: 700; margin-bottom: 0.4rem; }
+.compositor textarea {
+  display: block;
+  width: 100%;
+  min-height: 3.2rem;
+  max-height: 12rem;
+  padding: 0.6rem 0.75rem;
+  border: 2px solid var(--linea);
+  border-radius: var(--r-campo);
+  background: var(--papel);
+  resize: none;
+  line-height: 1.5;
+}
+.compositor textarea:focus-visible { outline: none; border-color: var(--rio); box-shadow: 0 0 0 3px var(--rio-suave); }
+.compositor textarea::placeholder { color: #5f727b; }
+.compositor__acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; align-items: center; }
+.compositor__acciones .boton--principal { margin-left: auto; }
+.compositor__estado { margin-top: 0.6rem; font-size: 0.9rem; color: var(--pizarra); min-height: 1.4em; }
+.compositor__privacidad { margin-top: 0.4rem; font-size: 0.85rem; color: var(--pizarra); }
+
+/* Grabando */
+.grabando { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
+.grabando img { width: 3rem; height: 3rem; }
+.grabando__tiempo { font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.grabando__punto { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--error); }
+@media (prefers-reduced-motion: no-preference) {
+  .grabando__punto { animation: latido 1.2s ease-in-out infinite; }
+}
+@keyframes latido { 50% { opacity: 0.35; } }
+
+/* Confirmación de la transcripción */
+.transcripcion h2 { font-size: 1.2rem; }
+.transcripcion p { color: var(--pizarra); margin: 0.25rem 0 0.75rem; }
+.transcripcion textarea { min-height: 7rem; }
+.transcripcion__acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
+
+/* Consentimiento, en lugar del compositor hasta que se acepta */
+.consentimiento h2 { font-size: 1.25rem; margin-bottom: 0.6rem; }
+.consentimiento ul { margin: 0 0 1rem; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+.consentimiento li { display: flex; gap: 0.6rem; align-items: flex-start; }
+.consentimiento li .icono { color: var(--rio); margin-top: 0.2rem; }
+
+/* ---------- La carpeta (el elemento protagonista) ---------- */
+.carpeta-zona { position: sticky; top: 1rem; padding-top: 0.5rem; }
+
+.carpeta { position: relative; padding-top: 2.1rem; }
+.carpeta__pestana {
+  position: absolute;
+  top: 0; left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.4rem;
+  padding: 0 1.1rem 0.25rem;
+  background: var(--carpeta);
+  border: 2px solid var(--carpeta-borde);
+  border-bottom: 0;
+  border-radius: 12px 16px 0 0;
+  font-weight: 800;
+  color: var(--tinta);
+}
+.carpeta__cuerpo {
+  position: relative;
+  padding: 1rem 0.85rem 0.85rem;
+  background: var(--carpeta);
+  border: 2px solid var(--carpeta-borde);
+  border-radius: 0 16px 16px 16px;
+}
+.carpeta__hoja {
+  position: relative;
+  padding: 0.9rem 1rem;
+  background: var(--papel);
+  border-radius: 6px;
+  box-shadow: var(--sombra-papel);
+}
+.carpeta__hoja + .carpeta__hoja { margin-top: 0.6rem; }
+.carpeta__hoja--atras { transform: rotate(-1.2deg); }
+
+.carpeta__rotulo { font-size: 0.85rem; color: var(--pizarra); }
+.carpeta__valor { font-weight: 700; font-size: 1.05rem; line-height: 1.3; }
+.carpeta__vacio { color: var(--pizarra); }
+.carpeta__lista { list-style: none; margin: 0.35rem 0 0; padding: 0; display: grid; gap: 0.35rem; }
+.carpeta__lista li { display: flex; gap: 0.5rem; align-items: flex-start; line-height: 1.35; }
+.carpeta__lista .icono { margin-top: 0.15rem; }
+.carpeta__lista--sabe .icono { color: var(--exito); }
+.carpeta__lista--falta .icono { color: var(--atencion); }
+.carpeta__resumen { margin-top: 0.4rem; color: var(--pizarra); font-size: 0.95rem; line-height: 1.45; }
+.carpeta__acciones { display: grid; gap: 0.25rem; margin-top: 0.75rem; }
+.carpeta__acciones .boton--texto { justify-content: flex-start; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .carpeta__hoja.recien { animation: entra-hoja 360ms cubic-bezier(.2, .8, .2, 1); }
+}
+@keyframes entra-hoja { from { transform: translateY(-0.6rem); opacity: 0; } }
+
+/* Opinión */
+.opinion { margin-top: 1.25rem; padding-top: 1rem; border-top: 2px solid var(--linea); }
+.opinion h2 { font-size: 1rem; }
+.opinion__botones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.opinion__resultado { margin-top: 0.5rem; font-weight: 700; color: var(--exito); }
+
+/* Diálogo de confirmación */
+dialog.confirmar {
+  max-width: 28rem;
+  width: calc(100% - 2.5rem);
+  padding: 1.5rem;
+  border: 2px solid var(--borde);
+  border-radius: 20px;
+  background: var(--papel);
+  color: var(--tinta);
+}
+dialog.confirmar::backdrop { background: rgba(18, 35, 43, 0.55); }
+dialog.confirmar h2 { font-size: 1.25rem; }
+dialog.confirmar p { margin-top: 0.5rem; color: var(--pizarra); }
+dialog.confirmar .acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
+
+/* Carpeta plegable cuando no entra al costado (pantalla chica o letra muy grande).
+   Es una consulta de contenedor en rem: se adapta también al botón "Agrandar letra". */
+.carpeta-movil { display: none; }
+
+@container chat (max-width: 46rem) {
+  .chat-layout { grid-template-columns: 1fr; gap: 0; }
+  .carpeta-zona { display: none; }
+  .carpeta-movil { display: block; margin-top: 1rem; }
+  .carpeta-movil > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0.5rem 1rem;
+    background: var(--carpeta);
+    border: 2px solid var(--carpeta-borde);
+    border-radius: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    list-style: none;
+  }
+  .carpeta-movil > summary::-webkit-details-marker { display: none; }
+  .carpeta-movil__titulo { white-space: nowrap; }
+  .carpeta-movil > summary .carpeta-movil__resumen {
+    flex: 1 1 auto; min-width: 0; margin-left: 0.5rem; text-align: right;
+    font-weight: 500; color: var(--pizarra); font-size: 0.9rem;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .carpeta-movil[open] > summary { border-radius: 14px 14px 0 0; border-bottom-style: dashed; }
+  .carpeta-movil .carpeta { padding-top: 0; }
+  .carpeta-movil .carpeta__pestana { display: none; }
+  .carpeta-movil .carpeta__cuerpo { border-top: 0; border-radius: 0 0 14px 14px; }
+}
+
+@media (max-width: 34rem) {
+  .chat-pagina, .inicio { padding-inline: 0.85rem; }
+  .logo__nombre { font-size: 1.35rem; }
+  .barra .boton--secundario { padding-inline: 0.75rem; }
+  .letra-largo { display: none; }
+  .letra-corto { display: inline; }
+  .chat-pagina .logo img { display: none; }
+  .compositor__acciones .boton { flex: 1 1 6rem; }
+  .compositor__acciones #subir { flex-basis: 100%; }
+  .msg { max-width: 100%; }
+  .msg--bilardo { grid-template-columns: 2.1rem minmax(0, 1fr); gap: 0.5rem; }
+  .msg--bilardo > img { width: 2.1rem; height: 2.1rem; }
+  .respuestas__lista .boton { flex: 1 1 100%; justify-content: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+@media (forced-colors: active) {
+  .boton, .frase, .compositor__caja, .carpeta__cuerpo, .carpeta__pestana { border: 2px solid CanvasText; }
+}
+
+/* Detalles de los paneles de audio y opinión */
+.grabando--reloj { gap: 0.5rem; margin-top: 0.25rem; }
+.procesando__texto { flex: 1; min-width: 12rem; }
+.procesando__barra { width: 100%; height: 0.8rem; margin-top: 0.4rem; accent-color: var(--rio); }
+.opinion__pregunta { width: 100%; }
+.msg__reintentar { margin-top: 0.6rem; }
+
+/* En pantallas chicas o bajas, el cuadro de escribir deja de ser fijo:
+   queda al final de la charla y no tapa los mensajes. */
+@container chat (max-width: 46rem) {
+  .compositor { position: static; background: none; padding-top: 0.5rem; }
+  .compositor__caja { box-shadow: none; }
+  .conversacion { min-height: 0; }
+}
+@media (max-height: 46rem) {
+  .compositor { position: static; background: none; padding-top: 0.5rem; }
+  .compositor__caja { box-shadow: none; }
+  .conversacion { min-height: 0; }
+}
+.msg--urgente .boton--principal { background: var(--error); }
+.msg--urgente .boton--principal:hover { background: #6e1414; }
+@container chat (min-width: 46.01rem) {
+  .carpeta-zona { max-height: calc(100vh - 2rem); overflow-y: auto; overscroll-behavior: contain; padding-right: 0.25rem; }
+}
+/* Con letra agrandada, o mientras se muestra el aviso de inicio, el cuadro no queda fijo. */
+html[data-font-scale="1"] .compositor,
+html[data-font-scale="2"] .compositor,
+.compositor:has(> #consentimiento:not([hidden])) { position: static; background: none; }
+html[data-font-scale="1"] .conversacion,
+html[data-font-scale="2"] .conversacion { min-height: 0; }
