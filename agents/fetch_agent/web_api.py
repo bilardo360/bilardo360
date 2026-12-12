@@ -1,0 +1,91 @@
+"""HTTP MVP for the Acompanar agent.
+
+Use this locally for a demo UI (including a v0-generated frontend) while the
+same domain logic is exposed through Fetch.ai/ASI:One in agent.py. API keys
+remain server-side in .env and are never sent to browser code.
+"""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+from agent import MODEL_NAME, PROVIDER_NAME, generate_response
+from domain import classify_text
+from luxor_sandbox import LuxorUnavailable, create_packet_in_sandbox, is_packet_request
+
+app = FastAPI(title="Acompanar Agent API", version="0.1.0")
+
+# Local development only. In production, replace this with the exact v0 domain.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
+
+
+class Turn(BaseModel):
+    role: Literal["user", "assistant"]
+    text: str = Field(min_length=1, max_length=4000)
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=4000)
+    history: list[Turn] = Field(default_factory=list, max_length=10)
+
+
+class ChatResponse(BaseModel):
+    reply: str
+    provider: str
+    model: str | None
+    action: Literal["chat", "luxor_packet"]
+    sandbox_session_id: str | None = None
+
+
+@app.get("/healthz")
+def healthz():
+    return {"status": "ok", "provider": PROVIDER_NAME, "model": MODEL_NAME}
+
+
+@app.post("/api/chat", response_model=ChatResponse)
+def chat(request: ChatRequest):
+    """Answer a guidance turn or run the explicit Luxor packet action."""
+    if is_packet_request(request.message):
+        category = classify_text(request.message)
+        try:
+            session_id, packet = create_packet_in_sandbox(request.message, category)
+        except LuxorUnavailable as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        except Exception:
+            raise HTTPException(
+                status_code=502,
+                detail=(
+                    "No se pudo preparar el paquete en la computadora aislada. "
+                    "No se envio ningun tramite."
+                ),
+            )
+        return ChatResponse(
+            reply=packet,
+            provider=PROVIDER_NAME,
+            model=MODEL_NAME,
+            action="luxor_packet",
+            sandbox_session_id=session_id,
+        )
+
+    history = [{"role": turn.role, "text": turn.text} for turn in request.history[-5:]]
+    return ChatResponse(
+        reply=generate_response(history, request.message),
+        provider=PROVIDER_NAME,
+        model=MODEL_NAME,
+        action="chat",
+    )

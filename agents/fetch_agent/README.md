@@ -61,6 +61,22 @@ resultado por stdout y destruir la VM al terminar. El texto original del
 usuario no viaja a la VM: solo se envía una categoría de trámite y una
 checklist genérica. No se presenta ningún trámite automáticamente.
 
+## API web para el MVP / frontend de v0
+
+El mismo agente se puede mostrar con una interfaz web sin exponer ninguna API
+key. Desde `agents/fetch_agent`, con el `.env` completo:
+
+```powershell
+uvicorn web_api:app --host 127.0.0.1 --port 8787
+```
+
+- Documentación de prueba: `http://127.0.0.1:8787/docs`
+- Salud: `http://127.0.0.1:8787/healthz`
+- Chat: `POST http://127.0.0.1:8787/api/chat`
+
+La UI de v0 llama a esta API por `API_BASE_URL`; **nunca** lleva
+`NEBIUS_API_KEY`, `OPENAI_API_KEY` ni `LUXOR_API_KEY` en el navegador.
+
 ## Publicarlo en Agentverse / ASI:One
 
 1. Creá una cuenta en [Agentverse](https://agentverse.ai) y ASI Cloud en [asicloud.cudos.org](https://asicloud.cudos.org/) si querés el fallback.

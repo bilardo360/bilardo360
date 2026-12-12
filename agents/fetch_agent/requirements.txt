@@ -2,3 +2,5 @@ uagents>=0.25.5
 openai
 python-dotenv>=1.2.4
 luxor-ai
+fastapi
+uvicorn[standard]
