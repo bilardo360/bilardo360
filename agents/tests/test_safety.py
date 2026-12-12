@@ -14,6 +14,7 @@ from core.safety.redact import redact
 class SafetyTests(unittest.TestCase):
     def test_emergency_recall_for_chest_pain_and_fall(self):
         self.assertTrue(is_emergency("Me duele el pecho y el brazo izquierdo"))
+        self.assertTrue(is_emergency("Me duele mucho el pecho"))
         self.assertTrue(is_emergency("Mi mamá se cayó y no se puede levantar"))
 
     def test_redacts_identifiers_and_passwords(self):
