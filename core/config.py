@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     llm_total_budget_s: int = 45
     llm_require_real: bool = False
     healthz_token: str | None = None
+    rate_limit_per_minute: int = 20
 
     @field_validator("llm_chain")
     @classmethod

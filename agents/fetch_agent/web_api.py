@@ -8,9 +8,11 @@ remain server-side in .env and are never sent to browser code.
 from __future__ import annotations
 
 import logging
+from collections import defaultdict, deque
+import time
 from typing import Literal
 
-from fastapi import FastAPI, Header, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -21,12 +23,16 @@ from core.dialog.policy import limited_turn
 from core.dialog.state import TramiteState, merge_turn
 from core.intent.taxonomy import Intencion
 from core.rag.service import retrieve
+from core.safety.emergency import EMERGENCY_MESSAGE, is_emergency
+from core.safety.guardrails import possible_injection, safe_post_response
+from core.safety.redact import redact
 from core.runtime import get_runtime
 from domain import classify_text
 from luxor_sandbox import LuxorUnavailable, create_packet_in_sandbox, is_packet_request
 
 app = FastAPI(title="Acompanar Agent API", version="0.1.0")
 logger = logging.getLogger("acompanar.feedback")
+REQUESTS_BY_IP: dict[str, deque[float]] = defaultdict(deque)
 
 # Local development only. In production, replace this with the exact v0 domain.
 app.add_middleware(
@@ -90,13 +96,45 @@ def healthz(
     return report
 
 
+def check_rate_limit(request: Request) -> None:
+    """Small per-instance limiter; production-wide limiting is future work."""
+    now = time.monotonic()
+    ip = request.client.host if request.client else "unknown"
+    recent = REQUESTS_BY_IP[ip]
+    while recent and recent[0] <= now - 60:
+        recent.popleft()
+    if len(recent) >= get_settings().rate_limit_per_minute:
+        raise HTTPException(
+            status_code=429,
+            detail="Estoy atendiendo muchas consultas juntas. Probá de nuevo en un minuto.",
+        )
+    recent.append(now)
+
+
 @app.post("/api/chat", response_model=ChatResponse)
-def chat(request: ChatRequest):
+def chat(request: ChatRequest, http_request: Request):
     """Answer a guidance turn or run the explicit Luxor packet action."""
-    if is_packet_request(request.message):
-        category = classify_text(request.message)
+    check_rate_limit(http_request)
+    message = redact(request.message)
+    safe_history = [
+        {"role": turn.role, "text": redact(turn.text)}
+        for turn in request.history[-5:]
+    ]
+    if is_emergency(message):
+        return ChatResponse(
+            reply=EMERGENCY_MESSAGE,
+            provider="rules",
+            model=None,
+            action="chat",
+            mode="limitado",
+            intencion=Intencion.EMERGENCIA_MEDICA,
+            estado_tramite=request.estado_tramite,
+        )
+
+    if is_packet_request(message):
+        category = classify_text(message)
         try:
-            session_id, packet = create_packet_in_sandbox(request.message, category)
+            session_id, packet = create_packet_in_sandbox(message, category)
         except LuxorUnavailable as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
         except Exception:
@@ -116,8 +154,7 @@ def chat(request: ChatRequest):
             mode="ia",
         )
 
-    history = [{"role": turn.role, "text": turn.text} for turn in request.history[-5:]]
-    fragments = retrieve(request.message + " " + request.estado_tramite.resumen)
+    fragments = retrieve(message + " " + request.estado_tramite.resumen)
     sources = [
         {
             "id": item["id"],
@@ -131,10 +168,10 @@ def chat(request: ChatRequest):
     context = "\n\n".join(
         f"[{item['id']}] {item['text'][:800]}" for item in fragments
     )
-    reply, provider, model, mode = generate_turn(history, request.message, context)
+    reply, provider, model, mode = generate_turn(safe_history, message, context)
     if mode == "limitado":
         turn = limited_turn(
-            request.message,
+            message,
             request.estado_tramite.intencion,
             request.estado_tramite.obra_social,
             request.estado_tramite.datos,
@@ -155,6 +192,9 @@ def chat(request: ChatRequest):
             estado_tramite=merge_turn(request.estado_tramite, turn),
             fuentes=sources,
         )
+    reply, blocked = safe_post_response(reply)
+    if blocked:
+        mode = "limitado"
     return ChatResponse(
         reply=reply,
         provider=provider,

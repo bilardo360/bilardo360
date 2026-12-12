@@ -29,32 +29,48 @@ def detect_obra_social(text: str) -> tuple[ObraSocial, str | None]:
 
 def classify_limited(message: str) -> tuple[Intencion, float, dict[str, str | bool | None]]:
     text = normalize(message)
-    study = any(word in text for word in ("estudio", "resonancia", "ecografia", "tomografia", "cardiolog", "practica"))
-    rejection = any(word in text for word in ("negaron", "rechaz", "no autoriz", "demora"))
+    study = any(word in text for word in (
+        "estudio", "resonancia", "resonans", "ecografia", "tomografia",
+        "cardiolog", "practica", "placa", "radiografia",
+    ))
+    rejection = any(word in text for word in (
+        "negaron", "rechaz", "no autoriz", "demora", "no me quiere",
+    ))
     has_order = any(word in text for word in ("orden", "pedido medico", "indicacion"))
 
+    if any(word in text for word in (
+        "cancer", "diagnostico", "lunar", "abogado", "juicio",
+        "que medicamento tomar", "que remedio tomar",
+    )):
+        return Intencion.FUERA_DE_ALCANCE, 0.9, {}
     # Specific authorization denial outranks a generic word like "negaron".
     if rejection and (study or has_order):
         return Intencion.AUTORIZACION_RECHAZADA, 0.92, {"tiene_orden": has_order}
-    if "turno" in text and not has_order and "autoriza" not in text:
+    if any(word in text for word in (
+        "pague", "factura", "reintegro", "devolver la plata", "me cobraron",
+    )):
+        return Intencion.REINTEGROS, 0.84, {}
+    if any(word in text for word in ("protesis", "pañal", "panal", "audifono", "anteojo")):
+        return Intencion.PROTESIS_INSUMOS, 0.8, {}
+    if (
+        "turno" in text or "oculista" in text or "especialista" in text
+    ) and "autoriza" not in text:
         return Intencion.TURNOS, 0.8, {}
-    if study or "autoriza" in text:
+    if study or "autoriza" in text or "autoris" in text:
         return Intencion.AUTORIZACION_ESTUDIO_PRACTICA, 0.84, {"tiene_orden": has_order}
     if any(word in text for word in ("remedio", "medicamento", "receta", "farmacia")):
         return Intencion.MEDICAMENTOS_RECETAS, 0.84, {}
-    if any(word in text for word in ("pague", "pague", "factura", "reintegro", "devolver la plata")):
-        return Intencion.REINTEGROS, 0.84, {}
     if any(word in text for word in ("credencial", "carnet")):
         return Intencion.CREDENCIAL, 0.88, {}
     if any(word in text for word in ("internacion", "internado", "terapia")):
         return Intencion.INTERNACION, 0.8, {}
-    if any(word in text for word in ("protesis", "pañal", "panal", "audifono", "anteojo")):
-        return Intencion.PROTESIS_INSUMOS, 0.8, {}
     if any(word in text for word in ("cud", "discapacidad")):
         return Intencion.DISCAPACIDAD_CUD, 0.8, {}
-    if any(word in text for word in ("reclamo", "denuncia", "superintendencia")):
+    if any(word in text for word in ("reclamo", "reclame", "denuncia", "superintendencia")):
         return Intencion.RECLAMO_FORMAL, 0.78, {}
-    if any(word in text for word in ("afiliar", "jubil", "cambiarme de obra social", "me dieron de baja")):
+    if any(word in text for word in (
+        "afiliar", "jubil", "cambiarme de obra social", "me dieron de baja", "dio de baja",
+    )):
         return Intencion.AFILIACION_CAMBIO_OS, 0.78, {}
     return Intencion.CONSULTA_GENERAL, 0.35, {}
 
