@@ -1,7 +1,8 @@
 // Bilardo360: interfaz del chat.
 // Contrato con el backend (sin cambios):
 //   POST /api/chat     {message, history, estado_tramite} -> ChatResponse
-//   GET  /api/config   {asr_mode, asr_browser_model, asr_browser_revision}
+//   GET  /api/config   {asr_mode, asr_browser_model, asr_browser_revision, vision}
+//   POST /api/documento {imagen: data URL}  -> {legible, tipo_texto, mensaje}
 //   POST /api/feedback {rating: 1..5, area}
 import { iniciarBotonLetra, borrarLetra } from "./letra.js";
 
@@ -10,6 +11,7 @@ const CONSENT_KEY = "bilardo360_consent_v1";
 const CONSULTA_KEY = "bilardo360_consulta_inicial";
 const MAX_SEGUNDOS = 300;
 const MAX_BYTES = 25 * 1024 * 1024;
+const FOTO_LADO = 1600; // px: alcanza para leer un papel y pesa poco
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -24,6 +26,13 @@ const el = {
   form: $("formulario"),
   input: $("mensaje"),
   grabar: $("grabar"),
+  foto: $("foto"),
+  archivoFoto: $("archivoFoto"),
+  procesandoTitulo: $("procesandoTitulo"),
+  procesandoAvatar: $("procesandoAvatar"),
+  transTitulo: $("transTitulo"),
+  transAyuda: $("transAyuda"),
+  transEtiqueta: $("transEtiqueta"),
   subir: $("subir"),
   enviar: $("enviar"),
   estadoVoz: $("estadoVoz"),
@@ -57,6 +66,7 @@ const INTENCIONES = {
   protesis_insumos: "Prótesis e insumos",
   reclamo_formal: "Reclamo formal",
   emergencia_medica: "Urgencia de salud",
+  posible_estafa: "Posible estafa",
   consulta_general: "Consulta general",
   fuera_de_alcance: "Consulta fuera de trámites",
 };
@@ -90,7 +100,8 @@ const historial = [];
 let tramite = leerEstado();
 let ultimoMensaje = "";
 let enviando = false;
-let asr = { asr_mode: "off", asr_browser_model: null, asr_browser_revision: null };
+let asr = { asr_mode: "off", asr_browser_model: null, asr_browser_revision: null, vision: false };
+let revisando = "audio"; // de dónde viene el texto que la persona está revisando
 let respuestasDeBilardo = 0;
 
 function leerEstado() {
@@ -155,9 +166,10 @@ function bajarAlFinal() {
 function mensajePersona(texto, origen) {
   const msg = nodo("div", "msg msg--persona");
   msg.appendChild(nodo("div", "msg__burbuja", texto));
-  if (origen === "audio") {
+  if (origen === "audio" || origen === "foto") {
     const o = nodo("p", "msg__origen");
-    o.append(icono("i-micro"), nodo("span", null, "Desde tu audio"));
+    o.append(icono(origen === "foto" ? "i-camara" : "i-micro"),
+      nodo("span", null, origen === "foto" ? "Desde tu foto" : "Desde tu audio"));
     msg.appendChild(o);
   }
   el.mensajes.appendChild(msg);
@@ -165,13 +177,14 @@ function mensajePersona(texto, origen) {
 }
 
 function mensajeBilardo(texto, opciones = {}) {
-  const { estado = "saludando", fuentes, chips, urgente, paquete, reintentar, leer = true, desplazar = true } = opciones;
+  const { estado = "saludando", fuentes, chips, urgente, estafa, paquete, reintentar, leer = true, desplazar = true } = opciones;
   const msg = nodo("div", "msg msg--bilardo");
   if (urgente) msg.classList.add("msg--urgente");
+  if (estafa) msg.classList.add("msg--estafa");
   if (paquete) msg.classList.add("msg--paquete");
 
   const img = document.createElement("img");
-  img.src = `assets/bilardo/avatar-${urgente ? "cuidadoso" : estado}.svg`;
+  img.src = `assets/bilardo/avatar-${urgente || estafa ? "cuidadoso" : estado}.svg`;
   img.alt = "";
   img.width = 48; img.height = 48;
   msg.appendChild(img);
@@ -260,7 +273,7 @@ function mensajePensando() {
   return msg;
 }
 
-const CHIPS_INICIO = ["Me negaron un estudio", "Necesito un remedio", "Quiero sacar un turno", "Perdí la credencial"];
+const CHIPS_INICIO = ["Me negaron un estudio", "Necesito un remedio", "Quiero sacar un turno", "¿Esto es una estafa?"];
 let saludo = null;
 
 function saludoInicial() {
@@ -392,7 +405,7 @@ function mostrarCompositor(panel) {
   Object.entries(paneles).forEach(([nombre, p]) => { p.hidden = nombre !== activo; });
 }
 
-// Una sola acción principal: "Enviar" si hay texto, "Grabar audio" si está vacío.
+// Una sola acción principal: "Enviar" si hay texto, "Hablar" si está vacío.
 function actualizarAccionPrincipal() {
   const hayTexto = el.input.value.trim().length > 0;
   el.enviar.classList.toggle("boton--principal", hayTexto);
@@ -409,6 +422,14 @@ function autoAltura() {
 /* ---------- Envío ---------- */
 async function enviar(texto, { origen = "texto", repetir = false } = {}) {
   if (enviando) return;
+  if (dictando) { // si toca Enviar mientras habla, se corta el dictado y se manda lo que hay
+    dictando = false;
+    dictado?.stop();
+    el.grabar.setAttribute("aria-pressed", "false");
+    el.grabar.classList.remove("boton--grabando");
+    $("grabarTexto").textContent = "Hablar";
+    el.estadoVoz.textContent = "";
+  }
   if (!hayConsentimiento()) { mostrarCompositor(); el.aceptar.focus(); return; }
   const mensaje = (texto ?? el.input.value).trim();
   if (!mensaje) { el.input.focus(); return; }
@@ -448,19 +469,24 @@ async function enviar(texto, { origen = "texto", repetir = false } = {}) {
     }
 
     const urgente = data.intencion === "emergencia_medica";
+    const estafa = data.intencion === "posible_estafa";
+    // Urgencias y estafas las contestan reglas fijas a propósito: no es "pocas fuerzas".
+    const limitado = data.mode === "limitado" && !urgente && !estafa;
     mensajeBilardo(data.reply || "", {
-      estado: data.mode === "limitado" ? "cuidadoso" : "saludando",
+      estado: limitado ? "cuidadoso" : "saludando",
       fuentes: data.fuentes,
       chips: urgente ? [] : data.chips,
       urgente,
+      estafa,
       paquete: data.action === "luxor_packet",
     });
     historial.push({ role: "assistant", text: data.reply || "" });
     if (data.estado_tramite) guardarEstado(data.estado_tramite);
 
-    el.aviso.hidden = data.mode !== "limitado";
+    el.aviso.hidden = !limitado;
     if (urgente) bilardo("cuidadoso", "Esto puede ser urgente");
-    else if (data.mode === "limitado") bilardo("cuidadoso", "Con pocas fuerzas hoy");
+    else if (estafa) bilardo("cuidadoso", "Ojo con esto");
+    else if (limitado) bilardo("cuidadoso", "Con pocas fuerzas hoy");
     else bilardo("contento", "Te escucho");
 
     respuestasDeBilardo += 1;
@@ -495,6 +521,7 @@ async function cargarConfig() {
     if (r.ok) asr = await r.json();
   } catch { /* sin config: solo texto o dictado */ }
   el.subir.hidden = !transcripcionActiva();
+  el.foto.hidden = !asr.vision;
   el.grabar.hidden = !transcripcionActiva() && !Dictado;
 }
 
@@ -509,8 +536,56 @@ function arrancarReloj() {
   }, 1000);
 }
 
+/* Dictado en vivo: tocás "Hablar" y el texto aparece en la caja mientras hablás.
+   Después lo podés corregir y tocar "Enviar". */
+let dictando = false;
+function terminarDictado() {
+  dictando = false;
+  el.grabar.setAttribute("aria-pressed", "false");
+  el.grabar.classList.remove("boton--grabando");
+  $("grabarTexto").textContent = "Hablar";
+  el.estadoVoz.textContent = el.input.value.trim()
+    ? "Listo. Revisá el texto y tocá Enviar."
+    : "No te escuché. Probá de nuevo más cerca del micrófono, o escribime.";
+  bilardo("saludando", "Te escucho");
+  autoAltura();
+  actualizarAccionPrincipal();
+  el.input.focus({ preventScroll: true });
+}
+
+function dictarEnVivo() {
+  if (dictando) { dictado?.stop(); return; }
+  dictado = new Dictado();
+  dictado.lang = "es-AR";
+  dictado.interimResults = true;
+  dictado.continuous = true;
+  const previo = el.input.value.trim();
+  let final = "";
+  dictado.onresult = (e) => {
+    let parcial = "";
+    for (let i = e.resultIndex; i < e.results.length; i += 1) {
+      if (e.results[i].isFinal) final += e.results[i][0].transcript + " ";
+      else parcial += e.results[i][0].transcript;
+    }
+    el.input.value = [previo, (final + parcial).trim()].filter(Boolean).join(" ");
+    autoAltura();
+  };
+  dictado.onerror = (e) => {
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") errorMicrofono();
+  };
+  dictado.onend = () => { dictado = null; if (dictando) terminarDictado(); };
+  try { dictado.start(); } catch { errorMicrofono(); return; }
+  dictando = true;
+  el.grabar.setAttribute("aria-pressed", "true");
+  el.grabar.classList.add("boton--grabando");
+  $("grabarTexto").textContent = "Listo, terminé";
+  el.estadoVoz.textContent = "Te escucho. Hablá y vas a ver el texto en la caja.";
+  bilardo("escuchando", "Te estoy escuchando");
+}
+
 async function empezarGrabacion() {
   cancelado = false;
+  if (Dictado) { dictarEnVivo(); return; }
   if (transcripcionActiva() && navigator.mediaDevices?.getUserMedia && window.MediaRecorder) {
     try {
       el.estadoVoz.textContent = "El navegador te va a pedir permiso para usar el micrófono. Tocá Permitir.";
@@ -577,6 +652,7 @@ function cancelarGrabacion() {
 }
 
 function errorMicrofono() {
+  if (dictando) { dictando = false; el.grabar.setAttribute("aria-pressed", "false"); el.grabar.classList.remove("boton--grabando"); $("grabarTexto").textContent = "Hablar"; }
   mostrarCompositor();
   bilardo("cuidadoso", "No puedo usar el micrófono");
   el.estadoVoz.textContent = "No puedo usar el micrófono. Podés darle permiso en la configuración del navegador, o escribirme lo que necesitás.";
@@ -588,9 +664,17 @@ function audioNoEntendido(texto) {
   el.estadoVoz.textContent = texto || "No pude entender bien el audio. Puede haber mucho ruido. Probá grabarlo de nuevo o escribime.";
 }
 
-function mostrarTranscripcion() {
+function mostrarTranscripcion(origen = "audio", tipoTexto = "tu papel") {
+  revisando = origen;
+  const foto = origen === "foto";
+  el.transTitulo.textContent = foto ? `Esto es lo que leí en ${tipoTexto}` : "Esto es lo que entendí";
+  el.transAyuda.textContent = foto
+    ? "Leelo. Si algo está mal, corregilo acá mismo. La foto no se guarda."
+    : "Leelo. Si algo está mal, corregilo acá mismo. El audio no se guarda.";
+  el.transEtiqueta.textContent = foto ? "Texto de tu foto" : "Texto de tu audio";
+  el.descartar.textContent = foto ? "Sacar otra foto" : "Grabar de nuevo";
   mostrarCompositor("transcripcion");
-  bilardo("escuchando", "Revisemos lo que entendí");
+  bilardo(foto ? "pensando" : "escuchando", foto ? "Revisemos lo que leí" : "Revisemos lo que entendí");
   el.transcripcionTexto.focus();
 }
 
@@ -630,8 +714,72 @@ async function decodificar(blob) {
   }
 }
 
-async function transcribir(blob) {
+function mostrarProcesando(foto) {
+  el.procesandoTitulo.textContent = foto ? "Estoy leyendo tu papel…" : "Estoy escuchando tu audio…";
+  el.procesandoAvatar.src = `assets/bilardo/avatar-${foto ? "pensando" : "escuchando"}.svg`;
+  el.procesandoTexto.textContent = foto ? "Tardo unos segundos." : "La primera vez tarda un poco más.";
   mostrarCompositor("procesando");
+}
+
+/* ---------- Foto del papel ---------- */
+// Se achica en el navegador: pesa menos y, al redibujarla, se pierden los
+// datos ocultos de la foto (como la ubicación). No se guarda en ningún lado.
+async function achicarFoto(archivo) {
+  if (!archivo.type.startsWith("image/") || archivo.size > MAX_BYTES) throw new Error("tipo");
+  const imagen = await createImageBitmap(archivo, { imageOrientation: "from-image" });
+  const escala = Math.min(1, FOTO_LADO / Math.max(imagen.width, imagen.height));
+  const lienzo = document.createElement("canvas");
+  lienzo.width = Math.round(imagen.width * escala);
+  lienzo.height = Math.round(imagen.height * escala);
+  lienzo.getContext("2d").drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
+  imagen.close?.();
+  return lienzo.toDataURL("image/jpeg", 0.85);
+}
+
+function fotoNoLeida(texto) {
+  mostrarCompositor();
+  bilardo("cuidadoso", "No pude leer la foto");
+  el.estadoVoz.textContent = texto;
+}
+
+async function leerFoto(archivo) {
+  mostrarProcesando(true);
+  bilardo("pensando", "Leyendo tu papel");
+  el.procesandoBarra.removeAttribute("value");
+  el.estadoVoz.textContent = "";
+  let imagen;
+  try {
+    imagen = await achicarFoto(archivo);
+  } catch {
+    fotoNoLeida("No pude abrir esa foto. Probá sacarla de nuevo con la cámara.");
+    return;
+  }
+  try {
+    const r = await fetch("/api/documento", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ imagen }),
+    });
+    let data = {};
+    try { data = await r.json(); } catch { /* respuesta sin JSON */ }
+    if (!r.ok) {
+      fotoNoLeida(typeof data.detail === "string" ? data.detail
+        : "No pude leer la foto recién. Probá de nuevo o contame qué dice el papel.");
+      return;
+    }
+    if (!data.legible || !data.mensaje) {
+      fotoNoLeida("No pude leer bien la foto. Probá con más luz, el papel derecho y sin sombras. O contame con tus palabras qué dice.");
+      return;
+    }
+    el.transcripcionTexto.value = data.mensaje;
+    mostrarTranscripcion("foto", data.tipo_texto);
+  } catch {
+    fotoNoLeida("No me pude conectar. Probá de nuevo en un momento. No perdiste nada.");
+  }
+}
+
+async function transcribir(blob) {
+  mostrarProcesando(false);
   bilardo("escuchando", "Escuchando tu audio");
   el.procesandoBarra.removeAttribute("value");
   try {
@@ -694,6 +842,12 @@ el.grabar.addEventListener("click", empezarGrabacion);
 el.terminar.addEventListener("click", terminarGrabacion);
 el.cancelar.addEventListener("click", cancelarGrabacion);
 el.subir.addEventListener("click", () => el.archivo.click());
+el.foto.addEventListener("click", () => el.archivoFoto.click());
+el.archivoFoto.addEventListener("change", () => {
+  const [f] = el.archivoFoto.files;
+  el.archivoFoto.value = "";
+  if (f) leerFoto(f);
+});
 el.archivo.addEventListener("change", () => {
   const [f] = el.archivo.files;
   el.archivo.value = "";
@@ -703,13 +857,14 @@ el.confirmar.addEventListener("click", () => {
   const texto = el.transcripcionTexto.value.trim();
   el.transcripcionTexto.value = "";
   mostrarCompositor();
-  if (texto) enviar(texto, { origen: "audio" });
+  if (texto) enviar(texto, { origen: revisando });
 });
 el.descartar.addEventListener("click", () => {
   el.transcripcionTexto.value = "";
   mostrarCompositor();
   bilardo("saludando", "Te escucho");
-  empezarGrabacion();
+  if (revisando === "foto") el.archivoFoto.click();
+  else empezarGrabacion();
 });
 document.querySelectorAll("[data-opinion]").forEach((b) => b.addEventListener("click", () => {
   if (b.dataset.opinion === "si") mandarOpinion(5, "otro");

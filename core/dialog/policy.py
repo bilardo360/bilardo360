@@ -27,6 +27,21 @@ def detect_obra_social(text: str) -> tuple[ObraSocial, str | None]:
     return ObraSocial.DESCONOCIDA, None
 
 
+STUDY_NAME = re.compile(
+    r"\b(resonancia|ecografia|tomografia|radiografia|mamografia|densitometria|"
+    r"endoscopia|colonoscopia|electrocardiograma|ecocardiograma|ergometria|"
+    r"holter|estudio cardiologico|placa)(?: (?:de|del) (?:la |el )?([a-z]+))?"
+)
+
+
+def study_name(text: str) -> str | None:
+    """Nombre del estudio, si aparece claro (por ejemplo "resonancia de rodilla")."""
+    found = STUDY_NAME.search(text)
+    if not found:
+        return None
+    return f"{found.group(1)} de {found.group(2)}" if found.group(2) else found.group(1)
+
+
 def classify_limited(message: str) -> tuple[Intencion, float, dict[str, str | bool | None]]:
     text = normalize(message)
     study = any(word in text for word in (
@@ -45,7 +60,11 @@ def classify_limited(message: str) -> tuple[Intencion, float, dict[str, str | bo
         return Intencion.FUERA_DE_ALCANCE, 0.9, {}
     # Specific authorization denial outranks a generic word like "negaron".
     if rejection and (study or has_order):
-        return Intencion.AUTORIZACION_RECHAZADA, 0.92, {"tiene_orden": has_order}
+        # Que no nombre la orden no quiere decir que no la tenga: se pregunta.
+        data: dict[str, str | bool | None] = {"tiene_orden": True} if has_order else {}
+        if study_name(text):
+            data["que_estudio"] = study_name(text)
+        return Intencion.AUTORIZACION_RECHAZADA, 0.92, data
     if any(word in text for word in (
         "pague", "factura", "reintegro", "devolver la plata", "me cobraron",
     )):
@@ -57,7 +76,10 @@ def classify_limited(message: str) -> tuple[Intencion, float, dict[str, str | bo
     ) and "autoriza" not in text:
         return Intencion.TURNOS, 0.8, {}
     if study or "autoriza" in text or "autoris" in text:
-        return Intencion.AUTORIZACION_ESTUDIO_PRACTICA, 0.84, {"tiene_orden": has_order}
+        data = {"tiene_orden": True} if has_order else {}
+        if study_name(text):
+            data["que_estudio"] = study_name(text)
+        return Intencion.AUTORIZACION_ESTUDIO_PRACTICA, 0.84, data
     if any(word in text for word in ("remedio", "medicamento", "receta", "farmacia")):
         return Intencion.MEDICAMENTOS_RECETAS, 0.84, {}
     if any(word in text for word in ("credencial", "carnet")):

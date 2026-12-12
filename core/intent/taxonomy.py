@@ -18,6 +18,7 @@ class Intencion(str, Enum):
     PROTESIS_INSUMOS = "protesis_insumos"
     RECLAMO_FORMAL = "reclamo_formal"
     EMERGENCIA_MEDICA = "emergencia_medica"
+    POSIBLE_ESTAFA = "posible_estafa"
     CONSULTA_GENERAL = "consulta_general"
     FUERA_DE_ALCANCE = "fuera_de_alcance"
 
@@ -50,6 +51,7 @@ DATOS_REQUERIDOS: dict[Intencion, tuple[str, ...]] = {
     Intencion.PROTESIS_INSUMOS: ("obra_social", "que_insumo", "tiene_prescripcion"),
     Intencion.RECLAMO_FORMAL: ("obra_social", "destino", "ya_reclamo_antes"),
     Intencion.EMERGENCIA_MEDICA: (),
+    Intencion.POSIBLE_ESTAFA: (),
     Intencion.CONSULTA_GENERAL: (),
     Intencion.FUERA_DE_ALCANCE: (),
 }
