@@ -1,0 +1,69 @@
+"use strict";
+
+const messages = document.getElementById("messages");
+const form = document.getElementById("chatForm");
+const input = document.getElementById("messageInput");
+const sendButton = document.getElementById("sendButton");
+const packetButton = document.getElementById("packetButton");
+const status = document.getElementById("connectionStatus");
+const history = [];
+
+function addMessage(role, text, packetMeta) {
+  const article = document.createElement("article");
+  article.className = "message " + (role === "user" ? "user" : "assistant");
+  if (packetMeta) {
+    article.classList.add("packet");
+    const label = document.createElement("div");
+    label.className = "packet-label";
+    label.textContent = "Paquete preparado en computadora Linux aislada";
+    article.appendChild(label);
+  }
+  const p = document.createElement("p");
+  p.textContent = text;
+  article.appendChild(p);
+  if (packetMeta?.sandbox_session_id) {
+    const meta = document.createElement("p");
+    meta.className = "packet-label";
+    meta.textContent = "Sesión: " + packetMeta.sandbox_session_id;
+    article.appendChild(meta);
+  }
+  messages.appendChild(article);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+async function send(text) {
+  const message = (text || input.value).trim();
+  if (!message) return;
+  addMessage("user", message);
+  history.push({ role: "user", text: message });
+  input.value = "";
+  sendButton.disabled = packetButton.disabled = true;
+  status.textContent = "El consultor está preparando tu respuesta…";
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, history: history.slice(-10) }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "No se pudo responder.");
+    addMessage("assistant", data.reply, data.action === "luxor_packet" ? data : null);
+    history.push({ role: "assistant", text: data.reply });
+    status.textContent = "Listo para ayudarte";
+  } catch (error) {
+    addMessage("assistant", "No pude conectarme en este momento. Podés intentar de nuevo o seguir el paso a paso general. No se envió ningún trámite.");
+    status.textContent = "Conexión a revisar";
+  } finally {
+    sendButton.disabled = packetButton.disabled = false;
+    input.focus();
+  }
+}
+
+form.addEventListener("submit", (event) => { event.preventDefault(); send(); });
+packetButton.addEventListener("click", () => {
+  const lastUser = [...history].reverse().find((turn) => turn.role === "user");
+  send("Preparar paquete para: " + (lastUser?.text || "mi trámite de obra social"));
+});
+document.querySelectorAll("[data-message]").forEach((button) => {
+  button.addEventListener("click", () => send(button.dataset.message));
+});
