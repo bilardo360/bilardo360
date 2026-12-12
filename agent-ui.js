@@ -67,3 +67,23 @@ packetButton.addEventListener("click", () => {
 document.querySelectorAll("[data-message]").forEach((button) => {
   button.addEventListener("click", () => send(button.dataset.message));
 });
+
+const feedbackArea = document.getElementById("feedbackArea");
+const feedbackResult = document.getElementById("feedbackResult");
+document.querySelectorAll("[data-rating]").forEach((button) => {
+  button.addEventListener("click", async () => {
+    const rating = Number(button.dataset.rating);
+    document.querySelectorAll("[data-rating]").forEach((item) => { item.disabled = true; });
+    try {
+      const response = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rating, area: feedbackArea.value }),
+      });
+      if (!response.ok) throw new Error("feedback");
+      feedbackResult.textContent = "Gracias. Tu respuesta nos ayuda a mejorarlo.";
+    } catch {
+      feedbackResult.textContent = "No pudimos guardar la respuesta. Gracias igual por probar.";
+    }
+  });
+});

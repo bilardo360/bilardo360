@@ -67,6 +67,30 @@
       </aside>
     </div>
 
+    <section class="feedback-card" aria-labelledby="feedbackTitle">
+      <div>
+        <h2 id="feedbackTitle">¿Te resultó útil?</h2>
+        <p>Tu respuesta es anónima. No escribas datos personales ni de salud.</p>
+      </div>
+      <div class="feedback-controls">
+        <div class="rating-buttons" aria-label="Calificá la experiencia">
+          <button type="button" data-rating="1" aria-label="Muy mala">1</button>
+          <button type="button" data-rating="2" aria-label="Mala">2</button>
+          <button type="button" data-rating="3" aria-label="Regular">3</button>
+          <button type="button" data-rating="4" aria-label="Buena">4</button>
+          <button type="button" data-rating="5" aria-label="Muy buena">5</button>
+        </div>
+        <label class="sr-only" for="feedbackArea">Qué mejorar</label>
+        <select id="feedbackArea">
+          <option value="claridad">Claridad de los pasos</option>
+          <option value="velocidad">Velocidad de respuesta</option>
+          <option value="tramite_faltante">Falta un trámite o cobertura</option>
+          <option value="dificultad">Fue difícil de usar</option>
+          <option value="otro">Otro aspecto</option>
+        </select>
+        <p id="feedbackResult" aria-live="polite"></p>
+      </div>
+    </section>
     <footer>Orientación general. No reemplaza a tu obra social, médico ni asesoramiento legal.</footer>
   </main>
 </body>

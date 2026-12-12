@@ -7,6 +7,7 @@ remain server-side in .env and are never sent to browser code.
 
 from __future__ import annotations
 
+import logging
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
@@ -18,6 +19,7 @@ from domain import classify_text
 from luxor_sandbox import LuxorUnavailable, create_packet_in_sandbox, is_packet_request
 
 app = FastAPI(title="Acompanar Agent API", version="0.1.0")
+logger = logging.getLogger("acompanar.feedback")
 
 # Local development only. In production, replace this with the exact v0 domain.
 app.add_middleware(
@@ -50,6 +52,13 @@ class ChatResponse(BaseModel):
     model: str | None
     action: Literal["chat", "luxor_packet"]
     sandbox_session_id: str | None = None
+
+
+class FeedbackRequest(BaseModel):
+    """No free text: feedback stays anonymous and cannot carry health data."""
+
+    rating: Literal[1, 2, 3, 4, 5]
+    area: Literal["claridad", "velocidad", "tramite_faltante", "dificultad", "otro"]
 
 
 @app.get("/healthz")
@@ -89,3 +98,10 @@ def chat(request: ChatRequest):
         model=MODEL_NAME,
         action="chat",
     )
+
+
+@app.post("/api/feedback", status_code=202)
+def feedback(request: FeedbackRequest):
+    """Record anonymous aggregate feedback in Vercel logs for the MVP."""
+    logger.info("anonymous_feedback rating=%s area=%s", request.rating, request.area)
+    return {"ok": True, "message": "Gracias por ayudarnos a mejorarlo."}
