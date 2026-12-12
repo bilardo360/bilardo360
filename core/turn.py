@@ -9,6 +9,7 @@ from .dialog.policy import enforce_follow_up, limited_turn, required_missing
 from .dialog.state import TramiteState, merge_turn
 from .intent.schema import TurnoLLM
 from .intent.taxonomy import Intencion, ObraSocial
+from .links.official import links_for
 from .rag.service import retrieve
 from .runtime import get_runtime
 from .safety.guardrails import escape_data, possible_injection, safe_post_response
@@ -93,7 +94,7 @@ def run_turn(
     message: str,
     state: TramiteState,
     history: list[dict[str, str]],
-) -> tuple[TurnoLLM, TramiteState, str, str | None, str, list[dict]]:
+) -> tuple[TurnoLLM, TramiteState, str, str | None, str, list[dict], list[dict]]:
     """Run one provider call plus at most one JSON repair retry (§2.1)."""
     fragments = retrieve(message + " " + state.resumen)
     injection = possible_injection(message)
@@ -141,4 +142,14 @@ def run_turn(
 
     if injection:
         turn.posible_inyeccion = True
-    return turn, merge_turn(state, turn), provider, model, mode, fragments
+    next_state = merge_turn(state, turn)
+    action_links = links_for(turn.intencion, next_state.obra_social)
+    return (
+        turn,
+        next_state,
+        provider,
+        model,
+        mode,
+        fragments,
+        [link.public_dict() for link in action_links],
+    )

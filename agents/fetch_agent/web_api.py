@@ -79,6 +79,7 @@ class ChatResponse(BaseModel):
     chips: list[str] = Field(default_factory=list)
     estado_tramite: TramiteState | None = None
     fuentes: list[dict] = Field(default_factory=list)
+    enlaces: list[dict] = Field(default_factory=list)
 
 
 class DocumentoRequest(BaseModel):
@@ -216,7 +217,7 @@ def chat(request: ChatRequest, http_request: Request):
             mode="ia",
         )
 
-    turn, next_state, provider, model, mode, fragments = run_turn(
+    turn, next_state, provider, model, mode, fragments, action_links = run_turn(
         message,
         request.estado_tramite,
         safe_history,
@@ -246,6 +247,7 @@ def chat(request: ChatRequest, http_request: Request):
         chips=turn.chips,
         estado_tramite=next_state,
         fuentes=sources,
+        enlaces=action_links,
     )
 
 

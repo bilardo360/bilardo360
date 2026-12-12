@@ -347,6 +347,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
 .msg--paquete .msg__burbuja { background: var(--papel); border: 2px solid var(--carpeta-borde); }
 .msg__etiqueta { display: block; font-weight: 700; margin-bottom: 0.3rem; color: var(--atencion); }
+.enlaces-oficiales{display:grid;gap:.5rem;margin-top:.75rem}.enlaces-oficiales__titulo{margin:0;font-size:.95rem;font-weight:700}.enlaces-oficiales .boton{justify-content:flex-start;text-decoration:none}
 
 /* Respuestas rápidas: van pegadas a la pregunta de Bilardo */
 .respuestas { margin-top: 0.75rem; }

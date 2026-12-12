@@ -177,7 +177,7 @@ function mensajePersona(texto, origen) {
 }
 
 function mensajeBilardo(texto, opciones = {}) {
-  const { estado = "saludando", fuentes, chips, urgente, estafa, paquete, reintentar, leer = true, desplazar = true } = opciones;
+  const { estado = "saludando", fuentes, enlaces, chips, urgente, estafa, paquete, reintentar, leer = true, desplazar = true } = opciones;
   const msg = nodo("div", "msg msg--bilardo");
   if (urgente) msg.classList.add("msg--urgente");
   if (estafa) msg.classList.add("msg--estafa");
@@ -224,6 +224,19 @@ function mensajeBilardo(texto, opciones = {}) {
       ? `Fuente: ${f.titulo}. Revisado el ${f.fecha_verificacion}.`
       : "Información sin verificar: confirmala con tu obra social."));
     herramientas.appendChild(p);
+  }
+  if (Array.isArray(enlaces) && enlaces.length) {
+    const links = nodo("div", "enlaces-oficiales");
+    links.appendChild(nodo("p", "enlaces-oficiales__titulo", "Podés hacerlo desde el canal oficial:"));
+    enlaces.forEach((enlace) => {
+      const a = nodo("a", "boton boton--secundario", enlace.title);
+      a.href = enlace.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.append(icono("i-hoja"));
+      links.appendChild(a);
+    });
+    herramientas.appendChild(links);
   }
   if (herramientas.childElementCount) cuerpo.appendChild(herramientas);
 
@@ -475,6 +488,7 @@ async function enviar(texto, { origen = "texto", repetir = false } = {}) {
     mensajeBilardo(data.reply || "", {
       estado: limitado ? "cuidadoso" : "saludando",
       fuentes: data.fuentes,
+      enlaces: data.enlaces,
       chips: urgente ? [] : data.chips,
       urgente,
       estafa,

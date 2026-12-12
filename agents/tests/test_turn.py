@@ -21,7 +21,7 @@ class TurnTests(unittest.TestCase):
         get_settings.cache_clear()
         get_runtime.cache_clear()
         try:
-            turn, state, provider, model, mode, _sources = run_turn(
+            turn, state, provider, model, mode, _sources, _links = run_turn(
                 "Me negaron un estudio cardiológico y ya tengo la orden médica",
                 TramiteState(),
                 [],
