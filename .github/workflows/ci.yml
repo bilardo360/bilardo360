@@ -46,4 +46,8 @@ jobs:
           node-version: "22"
 
       - name: Check frontend JavaScript syntax
-        run: node --check app.js
+        run: |
+          node --check agent-ui.js
+          node --check letra.js
+          node --check start.js
+          node --check asr.worker.js

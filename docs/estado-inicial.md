@@ -10,3 +10,4 @@
 8. Las fichas orientativas de obras sociales están en `fichas-coberturas-ar.md`, `base-obras-sociales-ar.md`, `cobertura-argentina.md` y `verificacion-fuentes.md`; no existe aún el índice BM25 ni el formato normalizado `data/fichas/`.
 9. El wizard viejo sigue en `index.html` y `app.js` (pasos, checklist y `localStorage`); el chat nuevo está separado en `agent.html` y `agent-ui.js`.
 10. El riesgo principal es que producción puede degradar a reglas genéricas si falla el proveedor, sin exponer todavía el modo limitado ni estados reales de la cadena en `/healthz`.
+11. **Actualización 2026-12-13:** `app.js` y `styles.css` ya no existen (el wizard fue reemplazado por el chat de Bilardo360 en `agent.html` + `agent-ui.js`). El índice BM25 ya existe en `data/index.json` (lo genera `scripts/build_index.py`; 32 fragmentos) y el CI chequea los JS vigentes.

@@ -79,10 +79,10 @@ Reglas de diseño a sostener en el producto real:
 3. Sumar recordatorios reales (notificaciones / mensajería) solo con consentimiento, y una vista simple para el familiar que acompaña a distancia.
 4. Recién ahí, pensar integraciones o automatizaciones, siempre con aprobación humana por trámite.
 
-Estructura del prototipo: `index.html` (pantallas y pasos), `styles.css` (diseño accesible, letra grande, alto contraste), `app.js` (agente guía, checklists, planes, notas, voz y guardado local).
+Estructura del prototipo vigente: `agent.html` + `agent-ui.js` (chat de Bilardo360), `bilardo.css` (diseño accesible), `core/` (intención, diálogo, seguridad, RAG BM25) y `agents/fetch_agent/` (agente Fetch.ai). El wizard anterior (`index.html` + `app.js` + `styles.css`) fue reemplazado el 2026-12-12; los pasos 1–5 de arriba quedan como guion del flujo.
 
 ### Base de coberturas
 
-- `fichas-coberturas-ar.md`: fichas por cobertura (PAMI, nacionales, monotributo, prepagas, las 24 jurisdicciones, CUD/discapacidad, alto costo y emergencias), con tabla resumen, correcciones a las bases y lista de pendientes de verificación. **Ningún dato fue contrastado online**: lo no confirmado queda marcado `[VERIFICAR]` con fecha `12/12/2026`.
-- `app.js` carga la tabla resumen en `COBERTURAS` (29 entradas). 5 están en estado `a-verificar` (nombre oficial sin confirmar): CABA, San Juan, Santa Cruz, Santiago del Estero y Tucumán. Formosa es IASEP (`iasep.gob.ar`) y La Pampa es SEMPRE/ISS (`isslapampa.gob.ar`), confirmados en fuente oficial el 12/12/2026.
-- Cuando una cobertura está `a-verificar`, el plan del paso 5 agrega un paso para confirmar el nombre y el canal oficial en el padrón RNAS (ex RNOS) de la SSS.
+- `fichas-coberturas-ar.md`: fichas por cobertura (PAMI, nacionales, monotributo, prepagas, SSS, las 24 jurisdicciones, CUD/discapacidad, alto costo y emergencias), con tabla resumen, correcciones a las bases y lista de pendientes. **Contraste online:** 11 fichas verificadas en sitio oficial el 2026-12-13 (PAMI, nacionales/RNAS, monotributo, SSS, ObSBA, IASEP, SEMPRE, OSP, CSS, IOSEP, IPSST); el resto queda `[VERIFICAR]`.
+- `scripts/build_index.py` arma `data/index.json` (índice BM25, 32 fragmentos) a partir de esas fichas y lista las pendientes en `docs/fichas-a-verificar.md`. Cada fragmento guarda `source_url`, `fecha_verificacion` y `verificado`.
+- El catálogo de 29 coberturas con buscador por provincia vivía en `app.js` (wizard). Con el rediseño a chat ya no está en la UI: la consulta la resuelve el agente por RAG. Portarlo a la nueva interfaz o exponerlo como herramienta queda pendiente de decisión de producto.

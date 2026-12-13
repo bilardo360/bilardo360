@@ -21,6 +21,11 @@ def slug(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
 
 
+def verification_date(chunk: str) -> str | None:
+    match = re.search(r"Última verificación:\*\*[^\n]*?(\d{4}-\d{2}-\d{2})", chunk)
+    return match.group(1) if match else None
+
+
 def sections(markdown: str) -> list[dict]:
     chunks = re.split(r"(?=^###\s+)", markdown, flags=re.MULTILINE)
     docs = []
@@ -39,7 +44,7 @@ def sections(markdown: str) -> list[dict]:
                 "title": title,
                 "text": chunk.strip()[:4000],
                 "source_url": source_url,
-                "fecha_verificacion": "2026-12-12",
+                "fecha_verificacion": verification_date(chunk),
                 "verificado": verified,
             }
         )
